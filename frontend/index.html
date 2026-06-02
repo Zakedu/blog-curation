@@ -1,0 +1,2476 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>blog-curation</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root { --c-accent: #0f172a; --c-brand: #059669; }
+  html, body { height: 100%; }
+  body {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-feature-settings: "ss01","ss06";
+    letter-spacing: -0.01em;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, SF Mono, Menlo, monospace; }
+  .badge { display:inline-flex; align-items:center; gap:4px; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:500; white-space:nowrap; }
+  .nav-btn { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:8px; font-size:14px; color:#52525b; cursor:pointer; }
+  .nav-btn.active { background:#18181b; color:white; }
+  .nav-btn:hover:not(.active) { background:#f4f4f5; color:#18181b; }
+  .kind-direct { background:#e0e7ff; color:#3730a3; }
+  .kind-search_only { background:#fef3c7; color:#92400e; }
+  .kind-search_query { background:#f4f4f5; color:#52525b; }
+  .cat-education { background:#dcfce7; color:#166534; }
+  .cat-technology { background:#e0e7ff; color:#3730a3; }
+  .cat-business { background:#fef3c7; color:#92400e; }
+  .cat-general { background:#f4f4f5; color:#52525b; }
+  .switch { position:relative; width:32px; height:18px; border-radius:999px; background:#e4e4e7; transition:background .15s; cursor:pointer; flex-shrink:0; }
+  .switch.on { background:#059669; }
+  .switch::after { content:''; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:999px; background:white; transition:transform .15s; box-shadow:0 1px 2px rgba(0,0,0,.2); }
+  .switch.on::after { transform:translateX(14px); }
+  .icon-btn { width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; border-radius:6px; color:#a1a1aa; cursor:pointer; }
+  .icon-btn:hover { background:#f4f4f5; color:#18181b; }
+  .icon-btn.danger:hover { background:#fee2e2; color:#b91c1c; }
+  input.field, select.field, textarea.field { padding:6px 10px; border:1px solid #e4e4e7; border-radius:6px; font-size:13px; background:white; }
+  input.field:focus, select.field:focus, textarea.field:focus { outline:none; border-color:#18181b; box-shadow:0 0 0 2px rgba(24,24,27,.08); }
+  button.primary { padding:6px 14px; background:#18181b; color:white; font-size:13px; font-weight:500; border-radius:6px; }
+  button.primary:hover { background:#27272a; }
+  button.primary:disabled { background:#a1a1aa; cursor:not-allowed; }
+  button.ghost { padding:6px 12px; font-size:13px; color:#52525b; border-radius:6px; }
+  button.ghost:hover { background:#f4f4f5; color:#18181b; }
+  .spinner { width:14px; height:14px; border:2px solid rgba(255,255,255,.4); border-top-color:white; border-radius:999px; animation:spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .hidden { display:none !important; }
+
+  /* Editorial post preview — example.com 서식 + 에디토리얼 에세이 톤 */
+  .post-preview {
+    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.85;
+    color: #18181b;
+    letter-spacing: -0.012em;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 24px 0;
+  }
+  .post-preview h3 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 56px 0 14px;
+    letter-spacing: -0.024em;
+    color: #0a0a0a;
+  }
+  .post-preview p {
+    margin: 18px 0;
+    color: #27272a;
+  }
+  .post-preview strong { color: #0a0a0a; font-weight: 700; }
+  .post-preview em { font-style: italic; color: #3f3f46; }
+  .post-preview blockquote {
+    margin: 28px 0;
+    padding: 4px 0 4px 20px;
+    border-left: 3px solid #a1a1aa;
+    color: #3f3f46;
+    font-style: italic;
+  }
+  .post-preview blockquote p { margin: 4px 0; }
+  .post-preview a {
+    color: #0a0a0a;
+    text-decoration: underline;
+    text-decoration-color: #a1a1aa;
+    text-underline-offset: 3px;
+  }
+  .post-preview a:hover { text-decoration-color: #18181b; }
+  .post-preview figure { margin: 40px 0; }
+  .post-preview img { width: 100%; height: auto; display: block; border-radius: 2px; }
+  .post-preview figcaption {
+    margin-top: 10px;
+    text-align: center;
+    font-size: 13px;
+    color: #71717a;
+    letter-spacing: -0.005em;
+  }
+  .post-preview ul, .post-preview ol { margin: 16px 0 16px 24px; }
+  .post-preview li { margin: 8px 0; color: #27272a; }
+  .post-preview br { display: block; margin: 4px 0; content: ""; }
+
+  html, body { height: 100%; overflow: hidden; }
+  .scroll-slim { scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
+  .scroll-slim::-webkit-scrollbar { width: 8px; height: 8px; }
+  .scroll-slim::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 4px; }
+  .scroll-slim::-webkit-scrollbar-track { background: transparent; }
+
+  /* iOS Safari 의 URL 바가 동적으로 보였다 사라졌다 할 때 100vh 가 잘리는 문제 회피.
+     dvh 미지원 브라우저에선 vh 가 fallback. */
+  #app-shell { height: 100vh; height: 100dvh; }
+
+  /* ── 모바일 (< 768px) ───────────────────────────────────────────── */
+  @media (max-width: 767px) {
+    /* 탭 타깃 — iOS 44pt 가이드 충족 */
+    .nav-btn { padding: 12px 14px; font-size: 15px; min-height: 44px; }
+    button.primary, button.ghost { min-height: 40px; padding: 10px 16px; font-size: 14px; }
+    .icon-btn { width: 36px; height: 36px; }
+    input.field, select.field, textarea.field {
+      padding: 10px 12px;
+      font-size: 16px; /* iOS Safari 의 자동 zoom 방지 */
+    }
+    /* 본문 좌우 패딩 축소 */
+    [data-view] > section { padding: 16px !important; }
+  }
+
+  /* Draft Setup — audience 라디오 카드 */
+  .ds-aud-card { display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:10px; border:1px solid #e4e4e7; background:#fff; cursor:pointer; transition:border-color .15s, background .15s; }
+  .ds-aud-card input { position:absolute; opacity:0; pointer-events:none; }
+  .ds-aud-card:has(input:checked) { border-color:#B91C1C; border-width:2px; padding:9px 11px; background:rgba(185,28,28,0.04); }
+  .ds-aud-card .ds-aud-label { font-size:13px; font-weight:800; color:#18181b; }
+  .ds-aud-card .ds-aud-desc { font-size:11px; color:#71717a; }
+  .ds-aud-card:has(input:checked) .ds-aud-label { color:#B91C1C; }
+  @keyframes ds-spin { to { transform: rotate(360deg); } }
+  .animate-spin { animation: ds-spin .8s linear infinite; }
+
+  /* LongBlack 모바일 탭 */
+  @media (max-width: 767px) {
+    .lb-pane-hidden { display: none !important; }
+  }
+  .lb-tab.active { background:#18181b; color:white; }
+
+  /* 사이드바 드로어 — 모바일에선 fixed 슬라이드인, md+ 부터 static */
+  #drawer {
+    transition: transform 0.22s ease;
+  }
+  @media (max-width: 767px) {
+    #app-shell {
+      padding-top: calc(48px + env(safe-area-inset-top));
+    }
+    #drawer {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 50;
+      width: min(264px, 85vw);
+      transform: translateX(-100%);
+      box-shadow: 4px 0 24px rgba(0,0,0,0.08);
+    }
+    #drawer.is-open { transform: translateX(0); }
+    #drawer-backdrop.is-open {
+      display: block;
+    }
+  }
+</style>
+</head>
+<body class="bg-zinc-50 text-zinc-900">
+  <!-- 모바일 전용 톱바 (md+ 에선 숨김). 사이드바 토글 + 현재 뷰 이름. -->
+  <header id="mobile-topbar"
+          class="md:hidden fixed top-0 left-0 right-0 bg-white border-b border-zinc-200 z-40 flex items-center px-3 gap-3"
+          style="height: calc(48px + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top);">
+    <button type="button"
+            onclick="toggleDrawer()"
+            aria-label="메뉴 열기"
+            class="w-11 h-11 flex items-center justify-center rounded-md hover:bg-zinc-100 active:bg-zinc-200">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <span class="text-sm font-semibold truncate" id="mobile-view-title">소스 레지스트리</span>
+    <span class="ml-auto text-[11px] text-amber-700 mono" id="mobile-jobs-pill"></span>
+  </header>
+  <!-- 드로어 백드롭 (모바일에서만 활성) -->
+  <div id="drawer-backdrop" class="md:hidden fixed inset-0 z-40 bg-black/40 hidden" onclick="closeDrawer()"></div>
+
+  <div id="app-shell" class="h-screen flex">
+    <aside id="drawer"
+           class="w-60 border-r border-zinc-200 bg-white flex flex-col flex-shrink-0 overflow-y-auto scroll-slim">
+      <div class="px-5 py-5 border-b border-zinc-200">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-zinc-900 flex items-center justify-center text-white text-sm font-bold">B</div>
+          <div>
+            <div class="text-sm font-semibold">blog-curation</div>
+            <div class="text-[11px] text-zinc-500">CMS 자동 글쓰기 하네스</div>
+          </div>
+        </div>
+      </div>
+      <nav class="p-3 space-y-1">
+        <div class="nav-btn active" data-nav="sources" onclick="showView('sources')">
+          <span>소스</span>
+          <span class="ml-auto badge bg-zinc-100 text-zinc-600" id="src-count">—</span>
+        </div>
+        <div class="nav-btn" data-nav="recommendations" onclick="showView('recommendations')">
+          <span>추천</span>
+          <span class="ml-auto badge bg-zinc-100 text-zinc-600" id="rec-count">—</span>
+        </div>
+        <div class="nav-btn" data-nav="drafts" onclick="showView('drafts')">
+          <span>초안</span>
+          <span class="ml-auto badge bg-zinc-100 text-zinc-600" id="draft-count">—</span>
+        </div>
+        <div class="nav-btn" data-nav="publishes" onclick="showView('publishes')">
+          <span>발행</span>
+          <span class="ml-auto badge bg-zinc-100 text-zinc-600" id="pub-count">—</span>
+        </div>
+        <div class="nav-btn" data-nav="agents" onclick="showView('agents')">
+          <span>에이전트</span>
+          <span class="ml-auto badge bg-zinc-100 text-zinc-600" id="agent-count">—</span>
+        </div>
+        <div class="nav-btn" data-nav="longblack" onclick="showView('longblack')">
+          <span>글쓰기 자산</span>
+          <span class="ml-auto badge bg-indigo-50 text-indigo-700" id="lb-count">LB</span>
+        </div>
+        <div class="nav-btn" data-nav="seo" onclick="showView('seo')">
+          <span>SEO 보강</span>
+          <span class="ml-auto badge bg-rose-50 text-rose-700" id="seo-backlog-count">—</span>
+        </div>
+      </nav>
+      <div class="p-3 border-t border-zinc-200 hidden" id="jobs-panel">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wider mb-1 flex items-center gap-2">
+          백그라운드 작업
+          <span id="jobs-running-count" class="badge bg-amber-100 text-amber-800"></span>
+        </div>
+        <div id="jobs-list" class="text-[11px] space-y-1"></div>
+      </div>
+      <div class="mt-auto p-3 border-t border-zinc-200 text-[11px] text-zinc-500 mono space-y-0.5">
+        <div>status: <span id="api-status">…</span></div>
+        <div>port: 8001</div>
+        <div>openai: <span id="openai-status" class="text-zinc-400">…</span></div>
+        <div>longblack: <span id="longblack-status" class="text-zinc-400">…</span></div>
+      </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col min-w-0 min-h-0">
+      <!-- Sources view -->
+      <div data-view="sources" class="flex-1 flex flex-col min-h-0">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <div>
+            <div class="text-[11px] text-zinc-500">Stage 1 · sources</div>
+            <div class="text-sm font-semibold">소스 레지스트리</div>
+          </div>
+          <div class="ml-auto"><span class="badge bg-emerald-50 text-emerald-700">v0.1.0</span></div>
+        </div>
+        <section class="p-8 max-w-5xl overflow-y-auto scroll-slim flex-1">
+          <div class="flex items-center gap-3 mb-3">
+            <h1 class="text-xl font-semibold tracking-tight">소스 관리</h1>
+            <span class="text-xs text-zinc-500">추가·편집·비활성·삭제 가능</span>
+            <button class="primary ml-auto" onclick="toggleAdd()">+ 소스 추가</button>
+          </div>
+
+          <div id="add-form" class="hidden mb-4 p-4 border border-zinc-200 rounded-lg bg-white">
+            <div class="flex flex-col gap-3 md:grid md:grid-cols-[120px_2fr_3fr_auto] md:gap-2 md:items-end">
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">kind</label>
+                <select id="f-kind" class="field w-full">
+                  <option value="direct">direct (직접 수집)</option>
+                  <option value="search_only">search_only (검색 전용)</option>
+                  <option value="search_query">search_query (추가 검색)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">이름 *</label>
+                <input id="f-name" class="field w-full" placeholder="예: MIT Technology Review" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-500 mb-1">URL</label>
+                <input id="f-url" class="field w-full" placeholder="https://…" />
+              </div>
+              <div class="flex gap-2 md:gap-1">
+                <button class="primary flex-1 md:flex-initial" onclick="submitAdd()">추가</button>
+                <button class="ghost flex-1 md:flex-initial" onclick="toggleAdd()">취소</button>
+              </div>
+            </div>
+            <div id="f-err" class="text-[12px] text-rose-600 mt-2 hidden"></div>
+          </div>
+
+          <div class="border border-zinc-200 rounded-lg bg-white overflow-hidden">
+            <!-- md+ 에서만 헤더 라벨 행 표시 (모바일은 카드 안에 라벨 내장) -->
+            <div class="hidden md:grid grid-cols-[110px_1fr_1.5fr_60px_40px] gap-2 px-4 py-2 bg-zinc-50 border-b border-zinc-200 text-[11px] text-zinc-500 uppercase tracking-wider">
+              <div>kind</div><div>이름</div><div>URL</div><div class="text-center">사용</div><div></div>
+            </div>
+            <div id="src-rows" class="divide-y divide-zinc-100">
+              <div class="px-4 py-8 text-center text-sm text-zinc-400">불러오는 중…</div>
+            </div>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-500">
+            <span>direct <span id="c-direct" class="font-semibold text-zinc-700">0</span></span>
+            <span class="hidden md:inline">·</span>
+            <span>search_only <span id="c-search_only" class="font-semibold text-zinc-700">0</span></span>
+            <span class="hidden md:inline">·</span>
+            <span>search_query <span id="c-search_query" class="font-semibold text-zinc-700">0</span></span>
+            <span class="md:ml-auto mono w-full md:w-auto">비활성 항목은 큐레이션 단계에서 제외됩니다</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Recommendations view -->
+      <div data-view="recommendations" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <div>
+            <div class="text-[11px] text-zinc-500">Stage 2 · curation</div>
+            <div class="text-sm font-semibold">추천 기사</div>
+          </div>
+          <div class="md:ml-auto flex flex-wrap items-stretch md:items-center gap-2 w-full md:w-auto">
+            <button class="ghost text-xs" onclick="importAdmin()" title="example.com Admin 에 쌓아둔 blog_recommendations 전체 임포트">📥 Admin 가져오기</button>
+            <select id="curate-agent" class="field text-xs flex-1 md:flex-initial" title="큐레이터 에이전트"></select>
+            <input id="curate-topic" class="field w-full md:w-56" placeholder="우선 주제 (선택): 예) AI 교육" />
+            <button id="btn-curate" class="primary flex items-center justify-center gap-2 w-full md:w-auto" onclick="runCurate()" title="Codex CLI (gpt-5.4, max plan)로 실행">
+              <span id="btn-curate-label">큐레이션 실행 (codex)</span>
+              <span id="btn-curate-spinner" class="spinner hidden"></span>
+            </button>
+          </div>
+        </div>
+        <section class="p-8 max-w-5xl overflow-y-auto scroll-slim flex-1">
+          <div class="flex flex-wrap items-center gap-2 md:gap-3 mb-4">
+            <h1 class="text-xl font-semibold tracking-tight">추천 목록</h1>
+            <select id="rec-range" class="field text-xs" onchange="changeRecRange(this.value)">
+              <option value="24">최근 24시간 (기본)</option>
+              <option value="72">최근 3일</option>
+              <option value="168">최근 7일</option>
+              <option value="0">전체</option>
+            </select>
+            <label class="flex items-center gap-1.5 text-xs cursor-pointer" title="초안 생성된 추천도 포함해서 보기">
+              <input type="checkbox" id="rec-show-drafted" onchange="loadRecs()"/> 초안 생성된 것도 보기
+            </label>
+            <span class="text-xs text-zinc-500" id="rec-last-info">—</span>
+            <button class="ghost ml-auto" onclick="loadRecs()">새로고침</button>
+          </div>
+          <div id="rec-status" class="hidden mb-4 px-4 py-3 rounded-lg text-sm"></div>
+          <div class="flex flex-wrap items-center gap-2 md:gap-3 px-3 py-2 mb-3 bg-zinc-100 rounded-lg text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="rec-select-all" onchange="toggleAllChecks('rec', this)"/> 전체 선택
+            </label>
+            <span class="text-zinc-500">선택 <span id="rec-sel-count" class="font-semibold text-zinc-800">0</span> / <span id="rec-total-count">0</span></span>
+            <button class="ghost text-rose-600 ml-auto" onclick="deleteSelected('rec')">🗑 선택 삭제</button>
+          </div>
+          <div id="rec-rows" class="space-y-6">
+            <div class="px-4 py-12 text-center text-sm text-zinc-400">추천 없음. 우측 상단 "큐레이션 실행"으로 시작하세요.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Drafts view -->
+      <div data-view="drafts" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <div>
+            <div class="text-[11px] text-zinc-500">Stage 3 · drafts</div>
+            <div class="text-sm font-semibold">초안</div>
+          </div>
+          <label class="flex items-center gap-1.5 text-xs cursor-pointer ml-4" title="발행된 초안도 포함해서 보기">
+            <input type="checkbox" id="draft-show-published" onchange="loadDrafts()"/> 발행된 것도 보기
+          </label>
+          <button class="ghost ml-auto" onclick="loadDrafts()">새로고침</button>
+        </div>
+        <section class="p-8 max-w-5xl overflow-y-auto scroll-slim flex-1">
+          <div class="flex flex-wrap items-center gap-2 md:gap-3 px-3 py-2 mb-3 bg-zinc-100 rounded-lg text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="draft-select-all" onchange="toggleAllChecks('draft', this)"/> 전체 선택
+            </label>
+            <span class="text-zinc-500">선택 <span id="draft-sel-count" class="font-semibold text-zinc-800">0</span> / <span id="draft-total-count">0</span></span>
+            <button class="ghost text-rose-600 ml-auto" onclick="deleteSelected('draft')">🗑 선택 삭제</button>
+          </div>
+          <div id="draft-rows" class="space-y-6">
+            <div class="px-4 py-12 text-center text-sm text-zinc-400">초안 없음. 추천 탭에서 "작성 설정"을 눌러 만드세요.</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Agents view -->
+      <div data-view="agents" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <div>
+            <div class="text-[11px] text-zinc-500">Stage 0 · agents</div>
+            <div class="text-sm font-semibold">에이전트 (큐레이터 · 작가 프리셋)</div>
+          </div>
+          <div class="md:ml-auto flex flex-wrap gap-2 w-full md:w-auto">
+            <button class="ghost flex-1 md:flex-initial" onclick="newAgent('curator')">+ 큐레이터</button>
+            <button class="primary flex-1 md:flex-initial" onclick="newAgent('writer')">+ 작가</button>
+          </div>
+        </div>
+        <section class="p-8 max-w-5xl overflow-y-auto scroll-slim flex-1">
+          <div class="text-xs text-zinc-500 mb-4">
+            각 에이전트에는 <span class="mono">system_prompt</span>(메인 지침) · <span class="mono">behavior_notes</span>(행동/금지 규칙) · <span class="mono">example_output</span>(레퍼런스 샘플)이 들어갑니다.
+            기본 에이전트(is_default=1)가 큐레이션·초안 생성 시 자동 적용됩니다. 여러 프리셋을 만들어 드롭다운으로 전환 가능.
+          </div>
+          <div id="agent-rows" class="space-y-4">
+            <div class="px-4 py-12 text-center text-sm text-zinc-400">불러오는 중…</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- SEO enrichment view -->
+      <div data-view="seo" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <div>
+            <div class="text-[11px] text-zinc-500">Stage X · backfill</div>
+            <div class="text-sm font-semibold">SEO 보강 (기존 글 일괄 업데이트)</div>
+          </div>
+          <div class="md:ml-auto flex flex-wrap gap-2 w-full md:w-auto">
+            <button class="ghost flex-1 md:flex-initial" onclick="loadSeoBacklog()">새로고침</button>
+            <button class="primary flex-1 md:flex-initial" onclick="runSeoEnrichAll()">⚡ 전체 일괄 보강</button>
+          </div>
+        </div>
+        <section class="p-8 max-w-5xl overflow-y-auto scroll-slim flex-1">
+          <div class="text-xs text-zinc-500 mb-4">
+            slug·meta_description 이 비어 있는 초안·발행글을 찾아서 AI로 SEO 필드 일괄 생성 + 발행된 글은 example.com 에 자동 재발행 (같은 post_id 유지).
+            OPENAI_API_KEY 가 있으면 OG 이미지도 함께 생성합니다.
+          </div>
+          <div id="seo-jobs" class="mb-6 space-y-2"></div>
+          <div class="flex flex-wrap items-center gap-2 md:gap-3 px-3 py-2 mb-3 bg-zinc-100 rounded-lg text-xs">
+            <span class="text-zinc-500">보강 필요: <span id="seo-backlog-total" class="font-semibold text-zinc-800">0</span></span>
+          </div>
+          <div id="seo-backlog-list" class="space-y-2"></div>
+        </section>
+      </div>
+
+      <!-- LongBlack browser view -->
+      <div data-view="longblack" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <div>
+            <div class="text-[11px] text-zinc-500">LongBlack writing-assets (read-only)</div>
+            <div class="text-sm font-semibold">글쓰기 자산 — 주제·페르소나·구조·문장</div>
+          </div>
+          <div class="ml-auto text-[11px] text-zinc-500 mono" id="lb-totals">…</div>
+        </div>
+        <!-- 모바일 탭 (md+ 에선 숨김 — 그 땐 3컬럼 동시 노출) -->
+        <div class="md:hidden border-b border-zinc-200 bg-white px-3 py-2 flex gap-1 overflow-x-auto" role="tablist">
+          <button type="button" data-lb-tab="cats" onclick="setLbTab('cats')"
+                  class="lb-tab px-3 py-2 rounded-md text-sm font-medium text-zinc-600 hover:bg-zinc-100">카테고리</button>
+          <button type="button" data-lb-tab="center" onclick="setLbTab('center')"
+                  class="lb-tab px-3 py-2 rounded-md text-sm font-medium text-zinc-600 hover:bg-zinc-100">상세</button>
+          <button type="button" data-lb-tab="search" onclick="setLbTab('search')"
+                  class="lb-tab px-3 py-2 rounded-md text-sm font-medium text-zinc-600 hover:bg-zinc-100">문장 검색</button>
+        </div>
+        <section class="flex-1 flex flex-col md:grid md:grid-cols-[240px_1fr_320px] min-h-0">
+          <!-- Left: taxonomy -->
+          <div data-lb-pane="cats" class="lb-pane border-r border-zinc-200 overflow-y-auto scroll-slim bg-white md:!flex flex-col">
+            <div class="px-3 py-2 text-[11px] text-zinc-500 uppercase tracking-wider border-b border-zinc-200">카테고리 (32)</div>
+            <div id="lb-cats" class="p-2 space-y-0.5 text-sm">
+              <div class="px-2 py-4 text-xs text-zinc-400">불러오는 중…</div>
+            </div>
+          </div>
+          <!-- Center: persona + structures + sentences -->
+          <div data-lb-pane="center" class="lb-pane lb-pane-hidden md:!flex flex-col overflow-y-auto scroll-slim p-4 md:p-6 bg-zinc-50">
+            <div id="lb-center">
+              <div class="text-sm text-zinc-400">좌측에서 카테고리를 선택하세요.</div>
+            </div>
+          </div>
+          <!-- Right: sentence detail / search -->
+          <div data-lb-pane="search" class="lb-pane lb-pane-hidden md:!flex flex-col border-l border-zinc-200 overflow-y-auto scroll-slim bg-white p-4">
+            <div class="text-[11px] text-zinc-500 uppercase tracking-wider mb-2">문장 검색</div>
+            <input id="lb-q" class="field w-full mb-2" placeholder="문장 키워드 (예: AI)" oninput="lbSearchDebounced()"/>
+            <select id="lb-stype" class="field w-full mb-3 text-xs" onchange="lbSearch()">
+              <option value="">타입 전체</option>
+            </select>
+            <div id="lb-search-results" class="space-y-2 text-xs"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Draft setup view (STEP 1 · 초안 준비) — 추천에서 진입, AI 추천 카드 + audience 선택 -->
+      <div data-view="draft-setup" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <button class="ghost" onclick="closeDraftSetup()" aria-label="추천으로 돌아가기">← 추천으로</button>
+          <div class="min-w-0">
+            <div class="text-[11px] text-zinc-500">STEP 1 · 초안 준비</div>
+            <div class="text-sm font-semibold truncate" id="ds-rec-title">—</div>
+          </div>
+        </div>
+        <section class="p-4 md:p-8 max-w-4xl mx-auto w-full overflow-y-auto scroll-slim flex-1">
+          <!-- AI 추천 카드 -->
+          <div id="ds-ai-card" class="mb-6 p-4 md:p-5 border-2 border-rose-200 rounded-xl bg-rose-50/40">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-rose-700 mb-3">AI 추천</div>
+            <div id="ds-ai-loading" class="flex items-center gap-3 text-sm text-zinc-700">
+              <span class="w-3 h-3 rounded-full border-2 border-rose-500 border-t-transparent animate-spin"></span>
+              <span>AI가 글을 분석해서 어느 대상자에게 어떤 각도로 쓸지 추천 중입니다… (보통 5~10초)</span>
+            </div>
+            <div id="ds-ai-result" class="hidden">
+              <div class="text-sm text-zinc-800 mb-3 leading-relaxed" id="ds-ai-rationale"></div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                <div><div class="text-[10px] uppercase tracking-wider text-zinc-500 mb-0.5">권장 대상자</div><div class="font-semibold text-zinc-900" id="ds-ai-audience-label">—</div></div>
+                <div><div class="text-[10px] uppercase tracking-wider text-zinc-500 mb-0.5">권장 톤</div><div class="text-zinc-800" id="ds-ai-tone">—</div></div>
+                <div class="md:col-span-2"><div class="text-[10px] uppercase tracking-wider text-zinc-500 mb-0.5">핵심 각도</div><div class="text-zinc-800" id="ds-ai-angle">—</div></div>
+                <div class="md:col-span-2 hidden" id="ds-ai-must-wrap"><div class="text-[10px] uppercase tracking-wider text-zinc-500 mb-0.5">빠뜨리면 안되는 것</div><ul class="list-disc pl-5 text-zinc-800 space-y-0.5" id="ds-ai-must"></ul></div>
+              </div>
+              <div class="mt-3 pt-3 border-t border-rose-200/50 text-[11px] text-zinc-500">
+                아래 4개 항목을 이 추천대로 미리 채웠습니다. 그대로 진행하거나 수정 후 생성하세요.
+              </div>
+            </div>
+            <div id="ds-ai-error" class="hidden text-xs text-rose-700">—</div>
+          </div>
+
+          <!-- 1. 대상자 -->
+          <section class="mb-6">
+            <h3 class="text-sm font-bold mb-2 text-zinc-900">1. 대상자</h3>
+            <p class="text-xs text-zinc-500 mb-3">이 글이 누구에게 쓰일지 한 명으로 정해주세요. 본문 톤·마무리·로컬 좌표가 자동으로 그 대상자에 맞춰집니다.</p>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+              <label class="ds-aud-card"><input type="radio" name="ds-audience" value="parent" onchange="onDsAudienceChange(this.value)"/><span class="ds-aud-label">학부모</span><span class="ds-aud-desc">중·고등 자녀 둔</span></label>
+              <label class="ds-aud-card"><input type="radio" name="ds-audience" value="academy" onchange="onDsAudienceChange(this.value)"/><span class="ds-aud-label">학원 관계자</span><span class="ds-aud-desc">강사·과외·교사</span></label>
+              <label class="ds-aud-card"><input type="radio" name="ds-audience" value="student" onchange="onDsAudienceChange(this.value)"/><span class="ds-aud-label">학생</span><span class="ds-aud-desc">중3~재수생</span></label>
+              <label class="ds-aud-card"><input type="radio" name="ds-audience" value="general" checked onchange="onDsAudienceChange(this.value)"/><span class="ds-aud-label">일반</span><span class="ds-aud-desc">특정 집단 좁히지 않음</span></label>
+            </div>
+          </section>
+
+          <!-- 2. 작가 에이전트 -->
+          <section class="mb-6">
+            <h3 class="text-sm font-bold mb-2 text-zinc-900">2. 작가 에이전트</h3>
+            <select id="ds-agent" class="field w-full"></select>
+          </section>
+
+          <!-- 3. LongBlack 연동 -->
+          <section class="mb-6">
+            <h3 class="text-sm font-bold mb-2 text-zinc-900">3. 페르소나 매칭 (선택)</h3>
+            <div class="flex flex-wrap gap-x-4 gap-y-2 text-sm">
+              <label class="flex items-center gap-2"><input type="radio" name="ds-mode" value="auto" onchange="onDsModeChange()"/> Auto 매칭</label>
+              <label class="flex items-center gap-2"><input type="radio" name="ds-mode" value="manual" onchange="onDsModeChange()"/> Manual 카테고리</label>
+              <label class="flex items-center gap-2"><input type="radio" name="ds-mode" value="classic" checked onchange="onDsModeChange()"/> 사용 안 함 (에이전트만)</label>
+            </div>
+            <div id="ds-manual-row" class="hidden grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+              <select id="ds-primary" class="field" onchange="onDsPrimaryChange()"></select>
+              <select id="ds-secondary" class="field"></select>
+            </div>
+            <div id="ds-match-preview" class="hidden text-xs p-3 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-100 mt-2"></div>
+          </section>
+
+          <!-- 4. 추가 지시 -->
+          <section class="mb-6">
+            <h3 class="text-sm font-bold mb-2 text-zinc-900">4. 추가 지시 (선택)</h3>
+            <textarea id="ds-additional" class="field w-full text-[13px]" rows="3" placeholder="예: 특정 데이터·인용을 꼭 다뤄달라, 특정 반론을 강조해달라 등"></textarea>
+          </section>
+
+          <!-- 5. 이미지 자동 생성 -->
+          <section class="mb-6">
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" id="ds-images" checked/>
+              <span>이미지 자동 생성 (분량에 따라 1~3장)</span>
+              <span class="text-[11px] text-zinc-400 ml-auto mono" id="ds-img-status">—</span>
+            </label>
+          </section>
+
+          <div id="ds-err" class="text-[12px] text-rose-600 hidden mb-3"></div>
+
+          <div class="sticky bottom-0 bg-gradient-to-t from-white via-white to-transparent pt-6 pb-2 flex flex-wrap gap-2">
+            <button class="ghost" id="ds-preview-btn" onclick="dsPreviewMatch()">🎯 Auto 매칭 미리보기</button>
+            <button class="primary ml-auto flex items-center gap-2" id="ds-submit-btn" onclick="submitDraftSetup()">
+              <span id="ds-submit-label">초안 생성하기 →</span>
+              <span id="ds-submit-spinner" class="spinner hidden"></span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Draft detail view (STEP 2 · 초안 검수) — drafts 목록에서 진입, HTML 미리보기 + audience 변경 + 재생성 -->
+      <div data-view="draft-detail" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <button class="ghost" onclick="closeDraftDetail()" aria-label="초안 목록으로">← 초안 목록</button>
+          <div class="min-w-0">
+            <div class="text-[11px] text-zinc-500 flex items-center gap-1">STEP 2 · 초안 검수 · <span id="dd-audience-badge" class="badge bg-zinc-100 text-zinc-700">—</span></div>
+            <div class="text-sm font-semibold truncate" id="dd-title">—</div>
+          </div>
+          <div class="md:ml-auto flex flex-wrap gap-2 w-full md:w-auto">
+            <button class="ghost flex-1 md:flex-initial" onclick="openDdRegenerate()">↻ 재생성</button>
+            <button class="primary flex-1 md:flex-initial" onclick="openPublishFromDetail()">🌐 발행</button>
+          </div>
+        </div>
+        <section class="flex-1 grid grid-cols-1 md:grid-cols-[1fr_320px] min-h-0 overflow-hidden">
+          <!-- Left: HTML preview (cms 서식 그대로) -->
+          <div class="overflow-y-auto scroll-slim bg-zinc-50 p-4 md:p-8">
+            <article id="dd-html-preview" class="post-preview bg-white shadow-sm rounded-lg p-6 md:p-10 max-w-none">—</article>
+          </div>
+          <!-- Right: side panel (audience, SEO, images) -->
+          <div class="border-l border-zinc-200 bg-white overflow-y-auto scroll-slim p-4 space-y-5">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">대상자</div>
+              <select id="dd-audience" class="field w-full text-sm">
+                <option value="parent">학부모</option>
+                <option value="academy">학원 관계자</option>
+                <option value="student">학생</option>
+                <option value="general">일반</option>
+              </select>
+              <p class="text-[11px] text-zinc-400 mt-1">변경 후 "재생성" 누르면 새 audience 로 다시 작성.</p>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">제목</div>
+              <input id="dd-meta-title" class="field w-full text-sm"/>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">요약</div>
+              <textarea id="dd-meta-excerpt" class="field w-full text-sm" rows="3"></textarea>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">카테고리</div>
+              <select id="dd-meta-category" class="field w-full text-sm">
+                <option value="education">education</option>
+                <option value="technology">technology</option>
+                <option value="business">business</option>
+                <option value="general">general</option>
+              </select>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">서브카테고리</div>
+              <input id="dd-meta-subcategory" class="field w-full text-sm" placeholder="(선택)"/>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">태그 (콤마)</div>
+              <input id="dd-meta-tags" class="field w-full text-sm"/>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">대표 이미지 URL</div>
+              <input id="dd-meta-image" class="field w-full text-sm"/>
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider text-zinc-500 font-semibold mb-1">메타 설명 (SEO)</div>
+              <textarea id="dd-meta-description" class="field w-full text-sm" rows="2"></textarea>
+            </div>
+            <div class="flex gap-2 pt-2 border-t border-zinc-100">
+              <button class="ghost flex-1" onclick="saveDdMeta()">💾 저장</button>
+              <button class="ghost flex-1 text-rose-600" onclick="deleteDdDraft()">🗑 삭제</button>
+            </div>
+            <div id="dd-meta-status" class="text-[11px] text-zinc-500 mono">—</div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Draft compose modal — md+ 에선 가운데 모달, 모바일에선 바텀시트 (legacy, 새 draft-setup view 로 교체됨) -->
+      <div id="compose-modal"
+           class="hidden fixed inset-0 z-50 bg-black/40 flex items-end md:items-start justify-center overflow-y-auto p-0 md:p-6">
+        <div class="bg-white w-full max-w-2xl shadow-xl
+                    rounded-t-2xl md:rounded-lg
+                    max-h-[92vh] md:max-h-none overflow-y-auto md:overflow-visible">
+          <!-- 모바일 바텀시트 grab handle -->
+          <div class="md:hidden pt-2 pb-1 flex justify-center">
+            <div class="w-10 h-1 rounded-full bg-zinc-300"></div>
+          </div>
+          <div class="px-4 md:px-6 py-4 border-b border-zinc-200 flex items-center sticky top-0 bg-white z-10">
+            <div class="min-w-0 flex-1">
+              <div class="text-[11px] text-zinc-500">초안 생성 설정</div>
+              <div class="text-base font-semibold truncate" id="compose-title">—</div>
+            </div>
+            <button class="icon-btn ml-auto flex-shrink-0" onclick="closeCompose()" aria-label="닫기">✕</button>
+          </div>
+          <div class="p-4 md:p-6 space-y-4">
+            <div class="text-xs text-zinc-500" id="compose-rec-summary">—</div>
+
+            <div>
+              <label class="block text-[11px] text-zinc-500 mb-1">작가 에이전트</label>
+              <select id="compose-agent" class="field w-full"></select>
+            </div>
+
+            <div>
+              <div class="text-[11px] text-zinc-500 mb-1">LongBlack 연동</div>
+              <div class="flex gap-3 text-sm">
+                <label class="flex items-center gap-2"><input type="radio" name="cmode" value="auto" onchange="onComposeModeChange()"/> Auto 매칭</label>
+                <label class="flex items-center gap-2"><input type="radio" name="cmode" value="manual" onchange="onComposeModeChange()"/> Manual 카테고리</label>
+                <label class="flex items-center gap-2"><input type="radio" name="cmode" value="classic" checked onchange="onComposeModeChange()"/> 사용 안 함 (에이전트만)</label>
+              </div>
+            </div>
+
+            <div id="compose-manual-row" class="hidden grid grid-cols-2 gap-2">
+              <select id="compose-primary" class="field" onchange="onComposePrimaryChange()"></select>
+              <select id="compose-secondary" class="field"></select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-zinc-500 mb-1">추가 지시 (선택)</label>
+              <textarea id="compose-additional" class="field w-full text-[13px]" rows="3" placeholder="예: 수능 영어 학원 운영자 관점 강조"></textarea>
+            </div>
+
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" id="compose-images" checked/>
+              <span>이미지 자동 생성 (분량에 따라 1~3장)</span>
+              <span class="text-[11px] text-zinc-400 ml-auto mono" id="compose-img-status">—</span>
+            </label>
+
+            <div id="compose-match-preview" class="hidden text-xs p-3 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-100"></div>
+
+            <div id="compose-err" class="text-[12px] text-rose-600 hidden"></div>
+          </div>
+          <div class="px-4 md:px-6 py-4 border-t border-zinc-200 flex flex-wrap gap-2 sticky bottom-0 bg-white"
+               style="padding-bottom: max(env(safe-area-inset-bottom), 1rem);">
+            <button class="ghost" onclick="closeCompose()">취소</button>
+            <button class="ghost" id="compose-preview-btn" onclick="previewAutoMatch()">🎯 Auto 매칭 미리보기</button>
+            <button class="primary ml-auto flex items-center gap-2" id="compose-submit-btn" onclick="submitCompose()">
+              <span id="compose-submit-label">✍ 초안 생성</span>
+              <span id="compose-submit-spinner" class="spinner hidden"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publish modal -->
+      <div id="publish-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-start justify-center overflow-y-auto p-6">
+        <div class="bg-white rounded-lg w-full max-w-3xl shadow-xl">
+          <div class="px-6 py-4 border-b border-zinc-200 flex items-center">
+            <div>
+              <div class="text-[11px] text-zinc-500">example.com 로 발행</div>
+              <div class="text-base font-semibold" id="pub-head">—</div>
+            </div>
+            <button class="icon-btn ml-auto" onclick="closePublish()">✕</button>
+          </div>
+          <div class="p-6 space-y-3">
+            <div class="grid grid-cols-[120px_1fr] gap-3 items-start">
+              <label class="text-xs text-zinc-500 pt-2">제목 *</label>
+              <input id="pub-title" class="field w-full" />
+
+              <label class="text-xs text-zinc-500 pt-2">요약</label>
+              <textarea id="pub-excerpt" class="field w-full text-[13px]" rows="2"></textarea>
+
+              <label class="text-xs text-zinc-500 pt-2">발행일</label>
+              <input id="pub-date" type="date" class="field" />
+
+              <label class="text-xs text-zinc-500 pt-2">카테고리 *</label>
+              <select id="pub-category" class="field w-full"></select>
+
+              <label class="text-xs text-zinc-500 pt-2">서브카테고리</label>
+              <input id="pub-subcategory" class="field w-full" placeholder="예: 미래교육" />
+
+              <label class="text-xs text-zinc-500 pt-2">태그 (콤마 구분)</label>
+              <input id="pub-tags" class="field w-full" placeholder="AI, 학습법, 진로" />
+
+              <label class="text-xs text-zinc-500 pt-2">작가</label>
+              <input id="pub-author" class="field w-full" value="CMS" />
+
+              <label class="text-xs text-zinc-500 pt-2">대표 이미지 URL</label>
+              <input id="pub-image" class="field w-full" placeholder="https://images.unsplash.com/..." />
+            </div>
+
+            <details open class="mt-2 border border-indigo-100 rounded-lg p-3 bg-indigo-50/40">
+              <summary class="text-xs font-semibold text-indigo-900 cursor-pointer">🔎 SEO 설정 (네이버·구글 검색 최적화)</summary>
+              <div class="grid grid-cols-[120px_1fr] gap-3 items-start mt-3">
+                <label class="text-xs text-zinc-500 pt-2">URL 슬러그</label>
+                <div>
+                  <input id="pub-slug" class="field w-full" placeholder="ai-시대-영어-학습" />
+                  <div class="text-[11px] text-zinc-500 mt-1">경로 미리보기: <span class="mono" id="pub-url-preview">—</span></div>
+                </div>
+
+                <label class="text-xs text-zinc-500 pt-2">서브카테고리</label>
+                <select id="pub-subcategory-sel" class="field w-full" onchange="updateUrlPreview()">
+                  <option value="">— 없음 —</option>
+                  <option value="ai">ai (AI·교육)</option>
+                  <option value="english">english (영어 학습)</option>
+                  <option value="policy">policy (입시·정책)</option>
+                  <option value="academy">academy (학원 운영)</option>
+                  <option value="self-directed">self-directed (자기주도)</option>
+                  <option value="literacy">literacy (문해력)</option>
+                  <option value="future">future (미래 역량)</option>
+                  <option value="parenting">parenting (학부모)</option>
+                </select>
+
+                <label class="text-xs text-zinc-500 pt-2">메타 설명</label>
+                <div>
+                  <textarea id="pub-meta-desc" class="field w-full text-[13px]" rows="3" oninput="updateMetaCount()"></textarea>
+                  <div class="text-[11px] mt-1"><span id="pub-meta-count">0</span> / 155자 (검색 snippet)</div>
+                </div>
+
+                <label class="text-xs text-zinc-500 pt-2">SEO 키워드</label>
+                <input id="pub-seo-keywords" class="field w-full" placeholder="콤마 구분: AI 교육, 수능 영어, 자기주도학습" />
+
+                <label class="text-xs text-zinc-500 pt-2">OG 이미지 URL</label>
+                <input id="pub-og-image" class="field w-full" placeholder="1536x1024 SNS 공유용 이미지" />
+
+                <label class="text-xs text-zinc-500 pt-2">읽는 시간</label>
+                <div class="text-xs text-zinc-700 pt-2"><span id="pub-reading-time">—</span>분 (자동)</div>
+              </div>
+            </details>
+
+            <details class="mt-2">
+              <summary class="text-xs text-zinc-500 cursor-pointer hover:text-zinc-900">본문 HTML 직접 편집 (선택)</summary>
+              <textarea id="pub-content" class="field w-full font-mono text-[11px] mt-2" rows="10"></textarea>
+            </details>
+            <div id="pub-err" class="text-[12px] text-rose-600 hidden"></div>
+          </div>
+          <div class="px-6 py-4 border-t border-zinc-200 flex gap-2">
+            <button class="ghost" onclick="closePublish()">취소</button>
+            <button class="primary ml-auto flex items-center gap-2" id="pub-submit-btn" onclick="submitPublish()">
+              <span id="pub-submit-label">🌐 example.com 로 발행</span>
+              <span id="pub-submit-spinner" class="spinner hidden"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agent editor modal (hidden by default) -->
+      <div id="agent-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-start justify-center overflow-y-auto p-8">
+        <div class="bg-white rounded-lg w-full max-w-3xl shadow-xl">
+          <div class="px-6 py-4 border-b border-zinc-200 flex items-center">
+            <div>
+              <div class="text-[11px] text-zinc-500" id="agent-modal-type">—</div>
+              <div class="text-base font-semibold" id="agent-modal-title">에이전트 편집</div>
+            </div>
+            <button class="icon-btn ml-auto" onclick="closeAgentModal()">✕</button>
+          </div>
+          <div class="p-6 space-y-4">
+            <div class="grid grid-cols-[160px_1fr] gap-4 items-start">
+              <label class="text-xs text-zinc-500 pt-2">이름 *</label>
+              <input id="agent-name" class="field w-full" placeholder="예: 전문 분석 칼럼 - 교수 톤" />
+
+              <label class="text-xs text-zinc-500 pt-2">설명</label>
+              <input id="agent-desc" class="field w-full" placeholder="이 에이전트가 어떤 글/추천을 만드는지 한 줄 메모" />
+
+              <label class="text-xs text-zinc-500 pt-2">system_prompt *</label>
+              <textarea id="agent-sys" class="field w-full font-mono text-[12px]" rows="10" placeholder="에이전트의 역할·구조 지침 (메인)"></textarea>
+
+              <label class="text-xs text-zinc-500 pt-2">behavior_notes</label>
+              <textarea id="agent-bn" class="field w-full font-mono text-[12px]" rows="8" placeholder="행동 규칙·금지 사항·톤 제약"></textarea>
+
+              <label class="text-xs text-zinc-500 pt-2">example_output</label>
+              <textarea id="agent-ex" class="field w-full font-mono text-[12px]" rows="10" placeholder="원하는 결과 HTML/JSON 샘플 (선택)"></textarea>
+
+              <label class="text-xs text-zinc-500 pt-2">기본 프리셋</label>
+              <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="agent-default" /> 이 타입의 기본으로 설정 (자동 적용됨)</label>
+            </div>
+            <div id="agent-err" class="text-[12px] text-rose-600 hidden"></div>
+          </div>
+          <div class="px-6 py-4 border-t border-zinc-200 flex gap-2">
+            <button class="ghost" onclick="closeAgentModal()">취소</button>
+            <button class="ghost text-rose-600 ml-auto hidden" id="agent-delete-btn" onclick="deleteCurrentAgent()">삭제</button>
+            <button class="primary" onclick="saveAgent()">저장</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publishes view -->
+      <div data-view="publishes" class="flex-1 flex flex-col min-h-0 hidden">
+        <div class="view-header border-b border-zinc-200 bg-white flex items-center flex-wrap gap-2 px-4 md:px-6 py-2 md:py-0 md:h-14 md:flex-nowrap">
+          <div>
+            <div class="text-[11px] text-zinc-500">Stage 4 · publish</div>
+            <div class="text-sm font-semibold">발행 이력 (example.com)</div>
+          </div>
+          <button class="ghost ml-auto" onclick="loadPublishes()">새로고침</button>
+        </div>
+        <section class="p-8 max-w-5xl overflow-y-auto scroll-slim flex-1">
+          <div class="flex flex-wrap items-center gap-2 md:gap-3 px-3 py-2 mb-3 bg-zinc-100 rounded-lg text-xs">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="checkbox" id="pub-select-all" onchange="toggleAllChecks('pub', this)"/> 전체 선택
+            </label>
+            <span class="text-zinc-500">선택 <span id="pub-sel-count" class="font-semibold text-zinc-800">0</span> / <span id="pub-total-count">0</span></span>
+            <button class="ghost text-rose-600 ml-auto" onclick="deleteSelected('pub')" title="example.com 에서 함께 제거">🗑 선택 발행 취소</button>
+          </div>
+          <div id="pub-rows" class="space-y-6">
+            <div class="px-4 py-12 text-center text-sm text-zinc-400">발행 이력 없음. 초안 탭에서 🌐 발행을 눌러 example.com로 보내세요.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+
+// ── Basic 인증 (외부 노출 시 ngrok/cloudflared 뒤에서 작동) ───────────
+// 브라우저 navigation 의 Basic 팝업과 별개로, fetch 요청에는 인증이 자동
+// 안 붙는 케이스가 있어 (특히 모바일 Chrome/Safari) sessionStorage 에
+// base64 자격을 캐시해서 모든 fetch 에 명시적으로 헤더를 붙인다.
+const AUTH_KEY = 'blogc:auth';
+
+function getStoredAuth() {
+  try { return sessionStorage.getItem(AUTH_KEY) || ''; } catch { return ''; }
+}
+function setStoredAuth(b64) {
+  try { sessionStorage.setItem(AUTH_KEY, b64); } catch {}
+}
+function clearStoredAuth() {
+  try { sessionStorage.removeItem(AUTH_KEY); } catch {}
+}
+function promptAuth(message) {
+  const user = prompt(`${message || '인증이 필요합니다'}\n사용자 이름:`, 'example');
+  if (!user) return '';
+  const pass = prompt('비밀번호:', '');
+  if (!pass) return '';
+  // btoa 는 latin1 만 받지만 자격은 ASCII 가정
+  const b64 = btoa(`${user}:${pass}`);
+  setStoredAuth(b64);
+  return b64;
+}
+function authHeader() {
+  const b64 = getStoredAuth();
+  return b64 ? { Authorization: `Basic ${b64}` } : {};
+}
+
+async function api(path, opts = {}) {
+  const headers = {
+    'Content-Type': 'application/json',
+    ...authHeader(),
+    ...(opts.headers || {}),
+  };
+  let res = await fetch(path, { ...opts, headers });
+  if (res.status === 401) {
+    clearStoredAuth();
+    const b64 = promptAuth('이 도구는 인증이 필요합니다. 로그인 정보를 입력하세요.');
+    if (b64) {
+      const retryHeaders = { 'Content-Type': 'application/json', Authorization: `Basic ${b64}`, ...(opts.headers || {}) };
+      res = await fetch(path, { ...opts, headers: retryHeaders });
+    }
+  }
+  if (!res.ok) {
+    const msg = await res.text();
+    throw new Error(`${res.status} ${msg}`);
+  }
+  return res.json();
+}
+
+const VIEW_TITLES = {
+  sources: '소스 레지스트리',
+  recommendations: '추천 워크스페이스',
+  'draft-setup': '초안 준비',
+  drafts: '초안 워크스페이스',
+  'draft-detail': '초안 검수',
+  publishes: '발행 이력',
+  agents: '에이전트',
+  longblack: '글쓰기 자산',
+  seo: 'SEO 보강',
+};
+
+function showView(name) {
+  document.querySelectorAll('[data-view]').forEach(el => el.classList.add('hidden'));
+  const tgt = document.querySelector(`[data-view="${name}"]`);
+  if (tgt) tgt.classList.remove('hidden');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const nav = document.querySelector(`.nav-btn[data-nav="${name}"]`);
+  if (nav) nav.classList.add('active');
+  // 모바일 톱바 제목 갱신
+  const titleEl = $('mobile-view-title');
+  if (titleEl) titleEl.textContent = VIEW_TITLES[name] || name;
+  closeDrawer();
+  if (name === 'recommendations') loadRecs();
+}
+
+// ── 모바일 사이드바 드로어 ─────────────────────────────────────
+function toggleDrawer() {
+  const d = $('drawer');
+  if (!d) return;
+  if (d.classList.contains('is-open')) closeDrawer();
+  else openDrawer();
+}
+function openDrawer() {
+  $('drawer')?.classList.add('is-open');
+  $('drawer-backdrop')?.classList.add('is-open');
+  $('drawer-backdrop')?.classList.remove('hidden');
+}
+function closeDrawer() {
+  $('drawer')?.classList.remove('is-open');
+  const bd = $('drawer-backdrop');
+  if (bd) {
+    bd.classList.remove('is-open');
+    bd.classList.add('hidden');
+  }
+}
+// ESC로 드로어 닫기
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeDrawer();
+});
+
+// ── LongBlack 모바일 탭 (cats / center / search) ────────────────
+function setLbTab(name) {
+  document.querySelectorAll('.lb-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.lbTab === name);
+  });
+  document.querySelectorAll('.lb-pane').forEach(p => {
+    if (p.dataset.lbPane === name) p.classList.remove('lb-pane-hidden');
+    else p.classList.add('lb-pane-hidden');
+  });
+}
+// 초기 활성 탭 = 카테고리
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelector('.lb-tab[data-lb-tab="cats"]')?.classList.add('active');
+});
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+}
+
+function normalizeImageSrc(url) {
+  const text = String(url || '').trim();
+  if (text.startsWith('http://')) return `https://${text.slice('http://'.length)}`;
+  return text;
+}
+
+function collectDraftImages(d) {
+  const urls = [];
+  const add = (value) => {
+    if (!value) return;
+    if (Array.isArray(value)) {
+      value.forEach(add);
+      return;
+    }
+    if (typeof value === 'object') {
+      add(value.url || value.src);
+      return;
+    }
+    const text = String(value || '').trim();
+    if (text.startsWith('http://') || text.startsWith('https://') || text.startsWith('/images/')) urls.push(text);
+  };
+  add(d && d.image_url);
+  add(d && d.og_image_url);
+  add(d && d.generated_images);
+  const body = String((d && d.content_html) || '');
+  for (const match of body.matchAll(/<img[^>]+src=["']([^"']+)["']/gi)) add(match[1]);
+  return [...new Set(urls)];
+}
+
+function renderDraftPreviewHtml(d) {
+  const body = (d && d.content_html) || '<p class="text-zinc-400">본문 비어있음</p>';
+  const firstImage = collectDraftImages(d)[0];
+  if (!firstImage || body.includes(firstImage)) return body;
+  const src = escapeHtml(normalizeImageSrc(firstImage));
+  return `<figure><img src="${src}" alt="" loading="lazy" /></figure>${body}`;
+}
+
+// ---- Category grouping + multi-select helpers ----
+const CAT_ORDER = ['education', 'technology', 'business', 'general', 'bible', 'records'];
+const CAT_LABEL = {
+  education: '교육',
+  technology: '기술·AI',
+  business: '비즈니스',
+  general: '일반',
+  bible: '성경',
+  records: '생기부',
+};
+
+function catLabel(cat) { return CAT_LABEL[cat] || cat || '기타'; }
+
+function renderGroupedByCategory(items, renderOne) {
+  const groups = {};
+  for (const it of items) {
+    const cat = (it.category || 'general').toLowerCase();
+    (groups[cat] = groups[cat] || []).push(it);
+  }
+  const keys = [
+    ...CAT_ORDER.filter(c => groups[c]),
+    ...Object.keys(groups).filter(c => !CAT_ORDER.includes(c)),
+  ];
+  return keys.map(cat => {
+    const cards = groups[cat].map(renderOne).join('');
+    return `
+      <div class="category-group">
+        <div class="flex items-center gap-2 mb-2 px-1 text-sm font-semibold">
+          <span class="badge cat-${escapeHtml(cat)}">${escapeHtml(cat)}</span>
+          <span class="text-zinc-800">${escapeHtml(catLabel(cat))}</span>
+          <span class="text-zinc-500 font-normal text-xs">(${groups[cat].length})</span>
+        </div>
+        <div class="space-y-3">${cards}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleAllChecks(kind, master) {
+  document.querySelectorAll(`.${kind}-check`).forEach(b => { b.checked = master.checked; });
+  updateSelCount(kind);
+}
+
+function updateSelCount(kind) {
+  const n = document.querySelectorAll(`.${kind}-check:checked`).length;
+  const el = document.getElementById(`${kind}-sel-count`);
+  if (el) el.textContent = n;
+  const all = document.getElementById(`${kind}-select-all`);
+  const boxes = document.querySelectorAll(`.${kind}-check`);
+  if (all) all.checked = boxes.length > 0 && n === boxes.length;
+}
+
+async function deleteSelected(kind) {
+  const boxes = document.querySelectorAll(`.${kind}-check:checked`);
+  if (boxes.length === 0) { alert('선택된 항목이 없습니다'); return; }
+  const ids = Array.from(boxes).map(b => b.dataset.id);
+  const verbs = { rec: '추천', draft: '초안', pub: '발행' };
+  const endpoints = { rec: 'recommendations', draft: 'drafts', pub: 'publishes' };
+  const extraWarn = kind === 'pub' ? '\n\n※ 발행 취소는 example.com 에서 해당 포스트도 제거합니다.' : '';
+  if (!confirm(`선택한 ${verbs[kind]} ${ids.length}건을 삭제합니다.${extraWarn}\n계속?`)) return;
+  const results = await Promise.allSettled(
+    ids.map(id => api(`/api/${endpoints[kind]}/${id}`, { method: 'DELETE' }))
+  );
+  const failed = results.filter(r => r.status === 'rejected').length;
+  if (kind === 'rec') await loadRecs();
+  if (kind === 'draft') { await loadDrafts(); await loadDraftCount(); }
+  if (kind === 'pub') await loadPublishes();
+  const msg = failed === 0 ? `✓ ${ids.length}건 삭제 완료` : `${ids.length - failed}건 삭제 / ${failed}건 실패`;
+  if (typeof showRecStatus === 'function' && kind === 'rec') showRecStatus(failed ? 'err' : 'ok', msg);
+  else alert(msg);
+}
+
+// ----- Sources -----
+function toggleAdd() {
+  const el = $('add-form');
+  el.classList.toggle('hidden');
+  $('f-err').classList.add('hidden');
+  if (!el.classList.contains('hidden')) $('f-name').focus();
+}
+
+async function submitAdd() {
+  const name = $('f-name').value.trim();
+  const url = $('f-url').value.trim();
+  const kind = $('f-kind').value;
+  const err = $('f-err');
+  err.classList.add('hidden');
+  if (!name) { err.textContent = '이름은 필수입니다'; err.classList.remove('hidden'); return; }
+  if ((kind === 'direct' || kind === 'search_only') && !url) {
+    err.textContent = 'direct·search_only 는 URL이 필요합니다'; err.classList.remove('hidden'); return;
+  }
+  try {
+    await api('/api/sources', { method: 'POST', body: JSON.stringify({ name, url: url || null, kind }) });
+    $('f-name').value = ''; $('f-url').value = '';
+    toggleAdd();
+    await loadSources();
+  } catch (e) {
+    err.textContent = e.message; err.classList.remove('hidden');
+  }
+}
+
+async function toggleEnabled(sid, current) {
+  try {
+    await api(`/api/sources/${sid}`, { method: 'PATCH', body: JSON.stringify({ enabled: !current }) });
+    await loadSources();
+  } catch (e) { alert(e.message); }
+}
+
+async function deleteSource(sid, name) {
+  if (!confirm(`삭제: ${name}\n정말 삭제합니까?`)) return;
+  try {
+    await api(`/api/sources/${sid}`, { method: 'DELETE' });
+    await loadSources();
+  } catch (e) { alert(e.message); }
+}
+
+function renderSrcRow(s) {
+  const enabled = !!s.enabled;
+  const urlHtml = s.url
+    ? `<a href="${escapeHtml(s.url)}" target="_blank" class="text-xs text-zinc-600 hover:text-zinc-900 underline decoration-zinc-300 underline-offset-2 truncate block">${escapeHtml(s.url)}</a>`
+    : `<span class="text-xs text-zinc-400">—</span>`;
+  // 모바일: 스택 카드. md+: 5열 그리드.
+  return `
+    <div class="px-4 py-3 md:grid md:grid-cols-[110px_1fr_1.5fr_60px_40px] md:gap-2 md:py-2.5 md:items-center flex flex-col gap-2 ${enabled ? '' : 'opacity-50'}">
+      <div class="flex items-center gap-2">
+        <span class="badge kind-${s.kind}">${s.kind}</span>
+        <span class="md:hidden text-xs text-zinc-400 ml-auto">${enabled ? '사용 중' : '비활성'}</span>
+      </div>
+      <div class="text-sm md:truncate" title="${escapeHtml(s.name)}">${escapeHtml(s.name)}</div>
+      <div class="min-w-0 break-all md:break-normal">${urlHtml}</div>
+      <div class="md:flex md:justify-center hidden">
+        <div class="switch ${enabled ? 'on' : ''}" onclick="toggleEnabled('${s.source_id}', ${enabled})" title="${enabled ? '사용 중' : '비활성'}"></div>
+      </div>
+      <div class="md:flex md:justify-center hidden">
+        <button class="icon-btn danger" onclick='deleteSource(${JSON.stringify(s.source_id)}, ${JSON.stringify(s.name)})' title="삭제">✕</button>
+      </div>
+      <!-- 모바일 전용 액션 행 -->
+      <div class="md:hidden flex items-center gap-3 pt-1 border-t border-zinc-100 mt-1">
+        <span class="text-[11px] text-zinc-500">사용</span>
+        <div class="switch ${enabled ? 'on' : ''}" onclick="toggleEnabled('${s.source_id}', ${enabled})" title="${enabled ? '사용 중' : '비활성'}"></div>
+        <button class="icon-btn danger ml-auto" onclick='deleteSource(${JSON.stringify(s.source_id)}, ${JSON.stringify(s.name)})' title="삭제">✕</button>
+      </div>
+    </div>
+  `;
+}
+
+async function loadSources() {
+  try {
+    const sources = await api('/api/sources');
+    $('src-count').textContent = sources.length;
+    const counts = { direct: 0, search_only: 0, search_query: 0 };
+    sources.forEach((s) => { if (counts[s.kind] !== undefined) counts[s.kind] += 1; });
+    for (const k of ['direct', 'search_only', 'search_query']) $('c-' + k).textContent = counts[k];
+    $('src-rows').innerHTML = sources.length === 0
+      ? '<div class="px-4 py-8 text-center text-sm text-zinc-400">등록된 소스가 없습니다.</div>'
+      : sources.map(renderSrcRow).join('');
+  } catch (e) {
+    $('src-rows').innerHTML = `<div class="px-4 py-8 text-center text-sm text-rose-600">로드 실패: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+window._recHours = 24;
+function changeRecRange(v) {
+  window._recHours = v === '0' ? null : Number(v);
+  loadRecs();
+}
+
+// ----- Recommendations -----
+function renderRec(r) {
+  const title = r.title_ko || r.title || '(제목 없음)';
+  const tags = (r.tags || []).map(t => `<span class="badge bg-zinc-100 text-zinc-600">${escapeHtml(t)}</span>`).join(' ');
+  const cat = r.category || 'general';
+  const drafted = r.status === 'drafted';
+  return `
+    <div class="p-4 border border-zinc-200 rounded-lg bg-white hover:border-zinc-300 transition">
+      <div class="flex items-start gap-3">
+        <input type="checkbox" class="rec-check mt-1 flex-shrink-0" data-id="${escapeHtml(r.rec_id)}" onchange="updateSelCount('rec')"/>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="badge cat-${escapeHtml(cat)}">${escapeHtml(cat)}</span>
+            <span class="text-xs text-zinc-500 truncate">${escapeHtml(r.source_name || '')}</span>
+            ${drafted ? '<span class="badge bg-emerald-50 text-emerald-700">초안 생성됨</span>' : ''}
+            <span class="text-[11px] text-zinc-400 mono ml-auto">${escapeHtml((r.curated_at || '').slice(0,16).replace('T',' '))}</span>
+          </div>
+          <a href="${escapeHtml(r.url)}" target="_blank" class="block text-sm font-semibold text-zinc-900 hover:underline">${escapeHtml(title)}</a>
+          ${r.summary ? `<p class="text-xs text-zinc-600 mt-1">${escapeHtml(r.summary)}</p>` : ''}
+          ${r.insight ? `<p class="text-xs text-zinc-500 mt-2 italic">💡 ${escapeHtml(r.insight)}</p>` : ''}
+          <div class="mt-2 flex items-center gap-1 flex-wrap">${tags}</div>
+          <div class="mt-3 flex items-center gap-2 flex-wrap">
+            <button class="primary text-xs" onclick='openDraftSetup(${JSON.stringify(r.rec_id)})'>✍ 작성 설정…</button>
+            <button class="ghost text-xs" onclick='deleteRec(${JSON.stringify(r.rec_id)})'>삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// (removed inline previewMatch — replaced by compose-modal "Auto 매칭 미리보기")
+
+async function deleteRec(rid) {
+  if (!confirm('추천 삭제하시겠습니까?')) return;
+  try { await api(`/api/recommendations/${rid}`, { method: 'DELETE' }); await loadRecs(); }
+  catch (e) { alert(e.message); }
+}
+
+// ---- Draft Setup view (STEP 1 · 초안 준비) ----
+let _dsRec = null;        // 현재 setup 화면의 추천 객체
+let _dsCats = [];          // longblack categories 캐시
+let _dsAIRec = null;   // AI가 추천한 결과 (audience/key_angle/tone_brief/must_include/rationale)
+const _AUDIENCE_LABELS = {
+  parent: '학부모',
+  academy: '학원 관계자',
+  student: '학생',
+  general: '일반 대상자',
+};
+
+async function openDraftSetup(rid) {
+  // 추천 찾기
+  try {
+    const hrs = window._recHours;
+    const url = hrs ? `/api/recommendations?limit=500&since_hours=${hrs}` : `/api/recommendations?limit=500&since_hours=0`;
+    const recs = await api(url);
+    _dsRec = recs.find(x => x.rec_id === rid);
+    if (!_dsRec) throw new Error('추천 찾지 못함');
+  } catch (e) {
+    alert(e.message); return;
+  }
+  // 뷰 스위치
+  showView('draft-setup');
+  $('ds-rec-title').textContent = (_dsRec.title_ko || _dsRec.title || '') + ' · ' + (_dsRec.source_name || '');
+  // 작가 에이전트 채우기
+  $('ds-agent').innerHTML = (_agents.writer || []).map(a =>
+    `<option value="${escapeHtml(a.agent_id)}" ${a.is_default ? 'selected' : ''}>${escapeHtml(a.name)}${a.is_default ? ' (기본)' : ''}</option>`
+  ).join('');
+  // 모드 reset
+  document.querySelectorAll('input[name=ds-mode]').forEach(r => { r.checked = (r.value === 'classic'); });
+  $('ds-manual-row').classList.add('hidden');
+  $('ds-additional').value = '';
+  $('ds-match-preview').classList.add('hidden');
+  $('ds-err').classList.add('hidden');
+  $('ds-img-status').textContent = window._imageGenAvailable ? 'OpenAI on' : 'OpenAI off';
+  $('ds-images').checked = !!window._imageGenAvailable;
+  // audience 기본은 general 로 reset
+  document.querySelectorAll('input[name=ds-audience]').forEach(r => { r.checked = (r.value === 'general'); });
+  // AI 추천 카드 reset → loading
+  _dsAIRec = null;
+  $('ds-ai-loading').classList.remove('hidden');
+  $('ds-ai-result').classList.add('hidden');
+  $('ds-ai-error').classList.add('hidden');
+  // longblack categories 캐시
+  if (_dsCats.length === 0) {
+    try { _dsCats = await api('/api/longblack/categories'); } catch {}
+  }
+  populateDsPrimary();
+  // AI 추천 비동기 호출
+  try {
+    const result = await api('/api/drafts/recommend', {
+      method: 'POST',
+      body: JSON.stringify({ rec_id: rid }),
+    });
+    _dsAIRec = result;
+    renderDsAICard(result);
+    // 추천 audience 로 라디오 pre-fill
+    if (result.audience) {
+      document.querySelectorAll('input[name=ds-audience]').forEach(r => { r.checked = (r.value === result.audience); });
+    }
+  } catch (e) {
+    $('ds-ai-loading').classList.add('hidden');
+    $('ds-ai-error').classList.remove('hidden');
+    $('ds-ai-error').textContent = 'AI 추천값을 잠시 만들지 못해 기본값(일반)으로 진행합니다. 필요하면 직접 조정할 수 있습니다. (' + e.message + ')';
+  }
+}
+
+function renderDsAICard(r) {
+  $('ds-ai-loading').classList.add('hidden');
+  $('ds-ai-result').classList.remove('hidden');
+  $('ds-ai-rationale').textContent = r.rationale || '';
+  $('ds-ai-audience-label').textContent = _AUDIENCE_LABELS[r.audience] || r.audience;
+  $('ds-ai-tone').textContent = r.tone_brief || '—';
+  $('ds-ai-angle').textContent = r.key_angle || '—';
+  const must = r.must_include || [];
+  if (must.length > 0) {
+    $('ds-ai-must-wrap').classList.remove('hidden');
+    $('ds-ai-must').innerHTML = must.map(m => `<li>${escapeHtml(m)}</li>`).join('');
+  } else {
+    $('ds-ai-must-wrap').classList.add('hidden');
+  }
+}
+
+function closeDraftSetup() {
+  _dsRec = null;
+  _dsAIRec = null;
+  showView('recommendations');
+}
+
+function onDsAudienceChange(v) { /* hook for future side-effects */ }
+
+function onDsModeChange() {
+  const mode = document.querySelector('input[name=ds-mode]:checked').value;
+  $('ds-manual-row').classList.toggle('hidden', mode !== 'manual');
+  $('ds-preview-btn').classList.toggle('hidden', mode !== 'auto');
+  $('ds-match-preview').classList.add('hidden');
+}
+
+function populateDsPrimary() {
+  const primaries = Array.from(new Set(_dsCats.map(c => c.primary_category))).sort();
+  $('ds-primary').innerHTML = '<option value="">— primary 선택 —</option>' + primaries.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+  $('ds-secondary').innerHTML = '<option value="">— secondary —</option>';
+}
+
+function onDsPrimaryChange() {
+  const primary = $('ds-primary').value;
+  const secs = _dsCats.filter(c => c.primary_category === primary).map(c => c.secondary_category);
+  $('ds-secondary').innerHTML = '<option value="">— secondary —</option>' + secs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+}
+
+async function dsPreviewMatch() {
+  if (!_dsRec) return;
+  $('ds-match-preview').classList.remove('hidden');
+  $('ds-match-preview').textContent = '🎯 Auto 매칭 중…';
+  try {
+    const m = await api(`/api/longblack/match/${_dsRec.rec_id}`, { method: 'POST' });
+    $('ds-match-preview').innerHTML = `매칭됨 → <b>${escapeHtml(m.primary_category)}</b> / <b>${escapeHtml(m.secondary_category)}</b> (신뢰도 ${m.confidence || '?'})<br/><span class="text-zinc-700">${escapeHtml(m.reason || '')}</span>`;
+  } catch (e) {
+    $('ds-match-preview').textContent = '매칭 실패: ' + e.message;
+  }
+}
+
+async function submitDraftSetup() {
+  if (!_dsRec) return;
+  $('ds-err').classList.add('hidden');
+  const submitBtn = $('ds-submit-btn');
+  $('ds-submit-label').textContent = '대기열에 등록 중…';
+  $('ds-submit-spinner').classList.remove('hidden');
+  submitBtn.disabled = true;
+  try {
+    const audience = (document.querySelector('input[name=ds-audience]:checked') || {}).value || 'general';
+    const agent_id = $('ds-agent').value || null;
+    const mode = document.querySelector('input[name=ds-mode]:checked').value;
+    const additional = $('ds-additional').value.trim() || null;
+    const skip_images = !$('ds-images').checked;
+    let longblack_override = null;
+    if (mode === 'manual') {
+      const primary = $('ds-primary').value;
+      const secondary = $('ds-secondary').value;
+      if (!primary || !secondary) {
+        throw new Error('Manual 모드: primary/secondary 카테고리 모두 선택해주세요.');
+      }
+      longblack_override = { primary, secondary };
+    } else if (mode === 'auto') {
+      // longblack_override null → drafting 내부에서 codex match 시도 (writer agent params.mode 가 longblack_auto 일 때만)
+    }
+    const res = await api('/api/drafts/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        rec_id: _dsRec.rec_id,
+        additional,
+        agent_id,
+        longblack_override,
+        skip_images,
+        audience,
+      }),
+    });
+    // 비동기 job 폴링 (기존 pollJobs 가 이미 백그라운드에서 돔)
+    $('ds-submit-label').textContent = '큐잉 완료 — 초안 탭으로 이동';
+    setTimeout(() => {
+      _dsRec = null;
+      _dsAIRec = null;
+      submitBtn.disabled = false;
+      $('ds-submit-label').textContent = '초안 생성하기 →';
+      $('ds-submit-spinner').classList.add('hidden');
+      showView('drafts');
+      loadDrafts();
+    }, 600);
+  } catch (e) {
+    $('ds-err').textContent = e.message;
+    $('ds-err').classList.remove('hidden');
+    submitBtn.disabled = false;
+    $('ds-submit-label').textContent = '초안 생성하기 →';
+    $('ds-submit-spinner').classList.add('hidden');
+  }
+}
+
+// ---- Draft Detail view (STEP 2 · 초안 검수) ----
+let _ddDraft = null;
+
+async function openDraftDetail(draftId, opts = {}) {
+  const updateHash = opts.updateHash !== false;
+  try {
+    const drafts = await api(`/api/drafts?limit=500&include_published=true`);
+    _ddDraft = drafts.find(d => d.draft_id === draftId);
+    if (!_ddDraft) throw new Error('초안 찾지 못함');
+  } catch (e) { alert(e.message); return; }
+  if (updateHash) {
+    history.replaceState(null, '', `#draft=${encodeURIComponent(draftId)}`);
+  }
+  showView('draft-detail');
+  $('dd-title').textContent = _ddDraft.title || '(제목 없음)';
+  const aud = _ddDraft.audience || (_ddDraft.writer_meta && _ddDraft.writer_meta.audience) || 'general';
+  $('dd-audience-badge').textContent = _AUDIENCE_LABELS[aud] || aud;
+  $('dd-audience').value = aud;
+  $('dd-meta-title').value = _ddDraft.title || '';
+  $('dd-meta-excerpt').value = _ddDraft.excerpt || '';
+  $('dd-meta-category').value = _ddDraft.category || 'education';
+  $('dd-meta-subcategory').value = _ddDraft.subcategory || '';
+  $('dd-meta-tags').value = (_ddDraft.tags || []).join(', ');
+  $('dd-meta-image').value = _ddDraft.image_url || _ddDraft.og_image_url || '';
+  $('dd-meta-description').value = _ddDraft.meta_description || '';
+  $('dd-html-preview').innerHTML = renderDraftPreviewHtml(_ddDraft);
+  $('dd-meta-status').textContent = '불러옴';
+}
+
+function closeDraftDetail() {
+  _ddDraft = null;
+  if (location.hash.startsWith('#draft=')) {
+    history.replaceState(null, '', location.pathname + location.search);
+  }
+  showView('drafts');
+  loadDrafts();
+}
+
+async function openInitialRoute() {
+  if (!location.hash.startsWith('#draft=')) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  const draftId = params.get('draft');
+  if (draftId) await openDraftDetail(draftId, { updateHash: false });
+}
+
+window.addEventListener('hashchange', () => {
+  openInitialRoute();
+});
+
+async function saveDdMeta() {
+  if (!_ddDraft) return;
+  $('dd-meta-status').textContent = '저장 중…';
+  try {
+    const tags = ($('dd-meta-tags').value || '').split(',').map(s => s.trim()).filter(Boolean);
+    await api(`/api/drafts/${_ddDraft.draft_id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        title: $('dd-meta-title').value,
+        excerpt: $('dd-meta-excerpt').value,
+        category: $('dd-meta-category').value,
+        subcategory: $('dd-meta-subcategory').value,
+        tags,
+        image_url: $('dd-meta-image').value,
+        meta_description: $('dd-meta-description').value,
+      }),
+    });
+    $('dd-meta-status').textContent = '저장됨 · ' + new Date().toLocaleTimeString('ko-KR');
+    // 미리보기 새로고침은 본문 자체 안 바꿨으면 필요 없음
+  } catch (e) {
+    $('dd-meta-status').textContent = '저장 실패: ' + e.message;
+  }
+}
+
+async function deleteDdDraft() {
+  if (!_ddDraft) return;
+  if (!confirm('이 초안을 삭제하시겠습니까?')) return;
+  try {
+    await api(`/api/drafts/${_ddDraft.draft_id}`, { method: 'DELETE' });
+    closeDraftDetail();
+  } catch (e) { alert(e.message); }
+}
+
+async function openDdRegenerate() {
+  if (!_ddDraft) return;
+  const newAud = $('dd-audience').value;
+  const oldAud = _ddDraft.audience || (_ddDraft.writer_meta && _ddDraft.writer_meta.audience) || 'general';
+  const audChanged = newAud !== oldAud;
+  const msg = audChanged
+    ? `대상자를 "${_AUDIENCE_LABELS[oldAud]}" → "${_AUDIENCE_LABELS[newAud]}" 로 바꿔서 새 초안을 만들까요?\n원래 초안은 그대로 유지됩니다.`
+    : `같은 설정으로 새 초안을 다시 만들까요?\n원래 초안은 그대로 유지됩니다.`;
+  if (!confirm(msg)) return;
+  try {
+    await api('/api/drafts/generate', {
+      method: 'POST',
+      body: JSON.stringify({
+        rec_id: _ddDraft.rec_id,
+        agent_id: (_ddDraft.writer_meta || {}).agent_id || null,
+        skip_images: false,
+        audience: newAud,
+      }),
+    });
+    closeDraftDetail();  // → drafts 목록으로
+  } catch (e) { alert(e.message); }
+}
+
+function openPublishFromDetail() {
+  if (!_ddDraft) return;
+  // 기존 openPublish 함수 호출
+  openPublish(_ddDraft.draft_id);
+}
+
+// ---- Compose modal (legacy — 신규는 draft-setup view 사용) ----
+let _composeRec = null;
+let _composeCats = [];
+
+async function openCompose(rid) {
+  try {
+    // find rec in DOM-side cache (loadRecs keeps none; so re-fetch with higher limit and find)
+    const hrs = window._recHours;
+    const url = hrs ? `/api/recommendations?limit=500&since_hours=${hrs}` : `/api/recommendations?limit=500&since_hours=0`;
+    const recs = await api(url);
+    _composeRec = recs.find(x => x.rec_id === rid);
+    if (!_composeRec) throw new Error('추천 찾지 못함');
+  } catch (e) {
+    alert(e.message); return;
+  }
+  $('compose-title').textContent = _composeRec.title_ko || _composeRec.title || '';
+  $('compose-rec-summary').textContent = (_composeRec.source_name || '') + ' · ' + (_composeRec.summary || '');
+  // writer agents
+  $('compose-agent').innerHTML = (_agents.writer || []).map(a =>
+    `<option value="${escapeHtml(a.agent_id)}" ${a.is_default ? 'selected' : ''}>${escapeHtml(a.name)}${a.is_default ? ' (기본)' : ''}</option>`
+  ).join('');
+  // reset mode
+  document.querySelectorAll('input[name=cmode]').forEach(r => { r.checked = (r.value === 'classic'); });
+  $('compose-manual-row').classList.add('hidden');
+  $('compose-additional').value = '';
+  $('compose-match-preview').classList.add('hidden');
+  $('compose-err').classList.add('hidden');
+  $('compose-img-status').textContent = window._imageGenAvailable ? 'OpenAI on' : 'OpenAI off';
+  $('compose-images').checked = !!window._imageGenAvailable;
+  // populate categories for manual select
+  if (_composeCats.length === 0) {
+    try { _composeCats = await api('/api/longblack/categories'); } catch {}
+  }
+  populateComposePrimary();
+  $('compose-modal').classList.remove('hidden');
+}
+
+function closeCompose() {
+  $('compose-modal').classList.add('hidden');
+  _composeRec = null;
+}
+
+function onComposeModeChange() {
+  const mode = document.querySelector('input[name=cmode]:checked').value;
+  $('compose-manual-row').classList.toggle('hidden', mode !== 'manual');
+  $('compose-preview-btn').classList.toggle('hidden', mode !== 'auto');
+  $('compose-match-preview').classList.add('hidden');
+}
+
+function populateComposePrimary() {
+  const primaries = Array.from(new Set(_composeCats.map(c => c.primary_category))).sort();
+  $('compose-primary').innerHTML = '<option value="">— primary 선택 —</option>' + primaries.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+  $('compose-secondary').innerHTML = '<option value="">— secondary —</option>';
+}
+
+function onComposePrimaryChange() {
+  const p = $('compose-primary').value;
+  const secs = _composeCats.filter(c => c.primary_category === p).map(c => c.secondary_category);
+  $('compose-secondary').innerHTML = '<option value="">— secondary —</option>' + secs.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+}
+
+async function previewAutoMatch() {
+  if (!_composeRec) return;
+  const btn = $('compose-preview-btn');
+  const orig = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '매칭 중…';
+  try {
+    const r = await api(`/api/longblack/match/${_composeRec.rec_id}`, { method: 'POST' });
+    const m = r.match || {};
+    const p = (r.pack && r.pack.persona) || {};
+    const st = (r.pack && r.pack.structures && r.pack.structures[0]) || null;
+    const tops = (r.pack && r.pack.sentences ? r.pack.sentences.slice(0,3) : []);
+    const html = [
+      `<div class="font-semibold mb-1">${escapeHtml(m.primary_category || '?')} / ${escapeHtml(m.secondary_category || '?')} (conf ${(m.confidence ?? 0).toFixed(2)})</div>`,
+      m.reason ? `<div class="mb-1">근거: ${escapeHtml(m.reason)}</div>` : '',
+      `<div>페르소나: <b>${escapeHtml(p.persona_name || '-')}</b></div>`,
+      st ? `<div>구조: ${escapeHtml(st.structure_name)}</div>` : '',
+      tops.length ? '<div class="mt-2">샘플 문장:</div><ul class="list-disc pl-4">' + tops.map(s => `<li>[${escapeHtml(s.sentence_type)}] ${escapeHtml((s.sentence_text||'').slice(0,80))}</li>`).join('') + '</ul>' : '',
+    ].join('');
+    $('compose-match-preview').innerHTML = html;
+    $('compose-match-preview').classList.remove('hidden');
+  } catch (e) {
+    $('compose-err').textContent = '매칭 실패: ' + e.message;
+    $('compose-err').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = orig;
+  }
+}
+
+async function submitCompose() {
+  if (!_composeRec) return;
+  const mode = document.querySelector('input[name=cmode]:checked').value;
+  let agent_id = $('compose-agent').value || null;
+  const additional = $('compose-additional').value.trim() || null;
+  const skip_images = !$('compose-images').checked;
+  let longblack_override = null;
+  if (mode === 'manual') {
+    const primary = $('compose-primary').value;
+    const secondary = $('compose-secondary').value;
+    if (!primary || !secondary) {
+      $('compose-err').textContent = 'Manual 모드에서는 primary/secondary 필수';
+      $('compose-err').classList.remove('hidden');
+      return;
+    }
+    longblack_override = { primary, secondary };
+  }
+  if (mode === 'auto') {
+    const autoA = (_agents.writer || []).find(a => {
+      try { return JSON.parse(a.params_json || '{}').mode === 'longblack_auto'; } catch { return false; }
+    });
+    if (autoA) agent_id = autoA.agent_id;
+  }
+
+  const recTitle = _composeRec.title_ko || _composeRec.title || '';
+  try {
+    const body = {
+      rec_id: _composeRec.rec_id,
+      agent_id,
+      additional,
+      longblack_override,
+      skip_images,
+    };
+    const r = await api('/api/drafts/generate', { method: 'POST', body: JSON.stringify(body) });
+    closeCompose();
+    showRecStatus('info', `⏳ 백그라운드 초안 생성 시작: "${recTitle}" (완료 시 알림)`);
+    pollJobs();
+  } catch (e) {
+    $('compose-err').textContent = '초안 생성 시작 실패: ' + e.message;
+    $('compose-err').classList.remove('hidden');
+  }
+}
+
+async function loadRecs() {
+  try {
+    const hrs = window._recHours;
+    const showDrafted = $('rec-show-drafted') && $('rec-show-drafted').checked;
+    const qs = new URLSearchParams();
+    qs.set('limit', hrs ? '200' : '500');
+    qs.set('since_hours', hrs ? String(hrs) : '0');
+    if (showDrafted) qs.set('include_drafted', 'true');
+    const recs = await api(`/api/recommendations?${qs.toString()}`);
+    $('rec-count').textContent = recs.length;
+    $('rec-total-count').textContent = recs.length;
+    if (recs.length === 0) {
+      $('rec-rows').innerHTML = '<div class="px-4 py-12 text-center text-sm text-zinc-400">추천 없음. 우측 상단 "큐레이션 실행"으로 시작하세요.</div>';
+      $('rec-last-info').textContent = '—';
+    } else {
+      $('rec-rows').innerHTML = renderGroupedByCategory(recs, renderRec);
+      $('rec-last-info').textContent = `최근 큐레이션: ${(recs[0].curated_at || '').slice(0,16).replace('T',' ')}`;
+    }
+    $('rec-select-all').checked = false;
+    updateSelCount('rec');
+  } catch (e) {
+    $('rec-rows').innerHTML = `<div class="px-4 py-8 text-center text-sm text-rose-600">로드 실패: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function showRecStatus(kind, text) {
+  const el = $('rec-status');
+  el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-rose-50', 'text-rose-700', 'bg-amber-50', 'text-amber-800');
+  const cls = kind === 'ok' ? ['bg-emerald-50','text-emerald-700']
+           : kind === 'err' ? ['bg-rose-50','text-rose-700']
+           : ['bg-amber-50','text-amber-800'];
+  el.classList.add(...cls);
+  el.textContent = text;
+}
+
+async function importAdmin() {
+  if (!confirm('example.com Admin 의 blog_recommendations 를 가져옵니다.\n\nURL 중복은 자동으로 skip 됩니다.\n계속?')) return;
+  showRecStatus('info', 'Admin 임포트 중…');
+  try {
+    const r = await api('/api/import/cms-recommendations?limit=500', { method: 'POST' });
+    showRecStatus('ok', `가져오기 완료 — 신규 ${r.added}건 추가 / 중복 ${r.skipped}건 스킵 (전체 조회 ${r.fetched}건)`);
+    window._recHours = null;
+    const sel = $('rec-range');
+    if (sel) sel.value = '0';
+    await loadRecs();
+  } catch (e) {
+    showRecStatus('err', '가져오기 실패: ' + e.message);
+  }
+}
+
+async function runCurate() {
+  const btn = $('btn-curate');
+  const label = $('btn-curate-label');
+  const spin = $('btn-curate-spinner');
+  const topic = $('curate-topic').value.trim();
+  const agent_id = $('curate-agent').value || null;
+
+  if (!confirm(`큐레이션 실행\n\n활성 소스별로 독립 codex exec을 병렬(동시 5개)로 호출합니다.\n소스당 0~2건 추천 → URL 중복 제거 → 저장.\n예상: 5~10분 (소스 수에 따라)\n비용: max plan 내 (별도 과금 없음)\n\n계속하시겠습니까?`)) return;
+
+  btn.disabled = true;
+  label.textContent = '실행 중…';
+  spin.classList.remove('hidden');
+  showRecStatus('info', '큐레이션 중… 소스별 codex 호출 병렬 실행 (완료까지 5~10분 예상)');
+  try {
+    const r = await api('/api/curate/run', { method: 'POST', body: JSON.stringify({ topic: topic || null, agent_id }) });
+    const s = r.stat || {};
+    const errors = (r.per_source || []).filter(x => x.error);
+    let msg = `완료: ${r.count}건 저장 (raw ${s.raw_total}, dedupe 후 ${s.deduped}) · 소스 ${s.sources_ok} 성공 / ${s.sources_err} 실패`;
+    if (errors.length) {
+      msg += `\n실패 소스: ${errors.slice(0,5).map(e => e.name).join(', ')}${errors.length > 5 ? ' 외 ' + (errors.length - 5) : ''}`;
+    }
+    showRecStatus(s.sources_err ? 'info' : 'ok', msg);
+    await loadRecs();
+  } catch (e) {
+    showRecStatus('err', `실패: ${e.message}`);
+  } finally {
+    btn.disabled = false;
+    label.textContent = '큐레이션 실행 (codex)';
+    spin.classList.add('hidden');
+  }
+}
+
+// ----- Drafts -----
+function renderDraft(d) {
+  const tags = (d.tags || []).map(t => `<span class="badge bg-zinc-100 text-zinc-600">${escapeHtml(t)}</span>`).join(' ');
+  const cat = d.category || 'general';
+  const meta = d.writer_meta || {};
+  const images = collectDraftImages(d);
+  const imgCount = images.length;
+  const thumb = images[0]
+    ? `<img class="w-24 h-16 md:w-28 md:h-20 rounded-md object-cover flex-shrink-0 border border-zinc-200 bg-zinc-100" src="${escapeHtml(normalizeImageSrc(images[0]))}" alt="" loading="lazy" />`
+    : `<div class="w-24 h-16 md:w-28 md:h-20 rounded-md flex-shrink-0 border border-dashed border-zinc-200 bg-zinc-50"></div>`;
+  // audience 배지 (drafts.audience 컬럼 또는 writer_meta.audience)
+  const aud = d.audience || meta.audience || 'general';
+  const audLabel = ({parent:'학부모', academy:'학원 관계자', student:'학생', general:'일반'})[aud] || aud;
+  const audBadge = `<span class="badge bg-rose-50 text-rose-700" title="대상자">${escapeHtml(audLabel)}</span>`;
+  let metaBadge = '';
+  if (meta.mode === 'longblack_auto' || meta.mode === 'longblack_manual') {
+    const primary = meta.primary || '?';
+    const secondary = meta.secondary || '?';
+    const persona = meta.persona_name ? ` · ${escapeHtml(meta.persona_name)}` : '';
+    const tag = meta.mode === 'longblack_auto' ? 'LB-auto' : 'LB-manual';
+    metaBadge = `<span class="badge bg-indigo-50 text-indigo-700">${tag} · ${escapeHtml(primary)} / ${escapeHtml(secondary)}${persona}</span>`;
+  } else if (meta.mode === 'classic') {
+    metaBadge = '<span class="badge bg-zinc-100 text-zinc-600">classic writer</span>';
+  }
+  const imgBadge = imgCount > 0 ? `<span class="badge bg-amber-50 text-amber-800">이미지 ${imgCount}</span>` : '';
+  return `
+    <div class="p-4 border border-zinc-200 rounded-lg bg-white hover:border-zinc-300 transition cursor-pointer" onclick='openDraftDetail(${JSON.stringify(d.draft_id)})'>
+      <div class="flex items-start gap-3">
+        <input type="checkbox" class="draft-check mt-1 flex-shrink-0" data-id="${escapeHtml(d.draft_id)}" onclick="event.stopPropagation()" onchange="updateSelCount('draft')"/>
+        ${thumb}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <span class="badge cat-${escapeHtml(cat)}">${escapeHtml(cat)}</span>
+            ${audBadge}
+            <span class="badge bg-zinc-100 text-zinc-600">${escapeHtml(d.status || 'draft')}</span>
+            ${metaBadge}
+            ${imgBadge}
+            <span class="text-[11px] text-zinc-400 mono ml-auto">${escapeHtml((d.created_at || '').slice(0,19).replace('T',' '))}</span>
+          </div>
+          <div class="text-sm font-semibold">${escapeHtml(d.title || '(제목 없음)')}</div>
+          ${d.excerpt ? `<p class="text-xs text-zinc-600 mt-1">${escapeHtml(d.excerpt)}</p>` : ''}
+          <div class="mt-2 flex items-center gap-1 flex-wrap">${tags}</div>
+          <div class="mt-3 flex gap-2 flex-wrap" onclick="event.stopPropagation()">
+            <button class="ghost text-xs" onclick='openDraftDetail(${JSON.stringify(d.draft_id)})'>검수·발행 →</button>
+            <button class="ghost text-xs" onclick='copyHtml(${JSON.stringify(d.draft_id)})'>HTML 복사</button>
+            <button class="ghost text-xs text-rose-600 ml-auto" onclick='deleteDraft(${JSON.stringify(d.draft_id)}, ${JSON.stringify(d.title || "")})'>삭제</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function loadDrafts() {
+  try {
+    const showPub = $('draft-show-published') && $('draft-show-published').checked;
+    const qs = new URLSearchParams({ limit: '200' });
+    if (showPub) qs.set('include_published', 'true');
+    const drafts = await api(`/api/drafts?${qs.toString()}`);
+    $('draft-count').textContent = drafts.length;
+    $('draft-total-count').textContent = drafts.length;
+    if (!drafts.length) {
+      $('draft-rows').innerHTML = '<div class="px-4 py-12 text-center text-sm text-zinc-400">초안 없음. 추천 탭에서 "초안 생성"을 눌러 만드세요.</div>';
+    } else {
+      $('draft-rows').innerHTML = renderGroupedByCategory(drafts, renderDraft);
+    }
+    $('draft-select-all').checked = false;
+    updateSelCount('draft');
+  } catch (e) {
+    $('draft-rows').innerHTML = `<div class="px-4 py-8 text-center text-sm text-rose-600">로드 실패: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function loadDraftCount() {
+  // sidebar 뱃지 = 활성 초안 (발행 안 된 것)만 카운트
+  try {
+    const drafts = await api('/api/drafts?limit=500');
+    $('draft-count').textContent = drafts.length;
+  } catch {}
+}
+
+// ---- Publishing ----
+let _publishDraftId = null;
+let _cmsCats = [];
+
+async function openPublish(did) {
+  _publishDraftId = did;
+  try {
+    const drafts = await api('/api/drafts?limit=500');
+    const d = drafts.find(x => x.draft_id === did);
+    if (!d) throw new Error('draft not found');
+    if (_cmsCats.length === 0) {
+      try { _cmsCats = await api('/api/cms/categories'); } catch {}
+    }
+    $('pub-head').textContent = d.title || '';
+    $('pub-title').value = d.title || '';
+    $('pub-excerpt').value = d.excerpt || '';
+    $('pub-date').value = new Date().toISOString().slice(0,10);
+    $('pub-category').innerHTML = _cmsCats.map(c => {
+      const sel = (d.category === c.id || (['technology','business','general'].includes(d.category) && c.id === 'education')) ? 'selected' : '';
+      return `<option value="${escapeHtml(c.id)}" ${sel}>${escapeHtml(c.name)} (${escapeHtml(c.id)})</option>`;
+    }).join('');
+    $('pub-subcategory').value = '';
+    $('pub-tags').value = (d.tags || []).join(', ');
+    $('pub-author').value = 'CMS';
+    $('pub-image').value = d.image_url || '';
+    $('pub-content').value = d.content_html || '';
+    // SEO fields
+    $('pub-slug').value = [d.slug, d.slug_short_id].filter(Boolean).join('-');
+    $('pub-subcategory-sel').value = d.subcategory || '';
+    $('pub-meta-desc').value = d.meta_description || d.excerpt || '';
+    $('pub-seo-keywords').value = (d.seo_keywords || []).join(', ');
+    $('pub-og-image').value = d.og_image_url || '';
+    $('pub-reading-time').textContent = d.reading_time_min || '—';
+    updateMetaCount(); updateUrlPreview();
+    $('pub-slug').oninput = updateUrlPreview;
+    $('pub-category').onchange = updateUrlPreview;
+    $('pub-err').classList.add('hidden');
+    $('publish-modal').classList.remove('hidden');
+  } catch (e) {
+    alert(e.message);
+  }
+}
+
+function closePublish() {
+  $('publish-modal').classList.add('hidden');
+  _publishDraftId = null;
+}
+
+function updateMetaCount() {
+  const v = $('pub-meta-desc').value || '';
+  const el = $('pub-meta-count');
+  el.textContent = v.length;
+  el.className = (v.length > 155 || v.length < 80) ? 'text-rose-600 font-semibold' : 'text-emerald-700 font-semibold';
+}
+
+function updateUrlPreview() {
+  const cat = $('pub-category').value || 'education';
+  const sub = $('pub-subcategory-sel').value;
+  const slug = ($('pub-slug').value || '').trim();
+  const parts = ['/posts', cat];
+  if (sub) parts.push(sub);
+  if (slug) parts.push(slug);
+  $('pub-url-preview').textContent = parts.join('/');
+}
+
+async function submitPublish() {
+  if (!_publishDraftId) return;
+  const title = $('pub-title').value.trim();
+  const excerpt = $('pub-excerpt').value.trim();
+  const date = $('pub-date').value;
+  const category = $('pub-category').value;
+  const subcategory = $('pub-subcategory').value.trim();
+  const tagsRaw = $('pub-tags').value;
+  const tags = tagsRaw.split(',').map(s => s.trim()).filter(Boolean);
+  const author = $('pub-author').value.trim() || 'CMS';
+  const imageUrl = $('pub-image').value.trim();
+  const content = $('pub-content').value;
+  if (!title) { $('pub-err').textContent = '제목 필수'; $('pub-err').classList.remove('hidden'); return; }
+  if (!category) { $('pub-err').textContent = '카테고리 필수'; $('pub-err').classList.remove('hidden'); return; }
+  const btn = $('pub-submit-btn');
+  const label = $('pub-submit-label');
+  const spin = $('pub-submit-spinner');
+  btn.disabled = true;
+  label.textContent = '발행 중…';
+  spin.classList.remove('hidden');
+  $('pub-err').classList.add('hidden');
+  try {
+    const slugFull = ($('pub-slug').value || '').trim();
+    let slugBase = slugFull, slugShort = '';
+    const m = slugFull.match(/^(.*)-([a-f0-9]{6,8})$/);
+    if (m) { slugBase = m[1]; slugShort = m[2]; }
+    const seo_keywords = ($('pub-seo-keywords').value || '').split(',').map(s => s.trim()).filter(Boolean);
+    const body = {
+      title, excerpt, date, category,
+      subcategory: $('pub-subcategory-sel').value || subcategory || null,
+      tags, author, imageUrl,
+      slug: slugBase || null,
+      slug_short_id: slugShort || null,
+      meta_description: $('pub-meta-desc').value || null,
+      seo_keywords,
+      og_image_url: $('pub-og-image').value || null,
+    };
+    if (content) body.content = content;
+    const r = await api(`/api/drafts/${_publishDraftId}/publish`, { method: 'POST', body: JSON.stringify(body) });
+    closePublish();
+    if (confirm(`발행 완료!\n\n공개 URL: ${r.public_url}\n\n새 탭으로 열까요?`)) {
+      window.open(r.public_url, '_blank');
+    }
+    await loadDrafts();
+    await loadPublishes();
+  } catch (e) {
+    $('pub-err').textContent = '발행 실패: ' + e.message;
+    $('pub-err').classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    label.textContent = '🌐 example.com 로 발행';
+    spin.classList.add('hidden');
+  }
+}
+
+function renderPub(r) {
+  return `
+    <div class="p-4 border border-zinc-200 rounded-lg bg-white">
+      <div class="flex items-start gap-3">
+        <input type="checkbox" class="pub-check mt-1 flex-shrink-0" data-id="${escapeHtml(r.publish_id)}" onchange="updateSelCount('pub')"/>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1 flex-wrap">
+            <span class="badge cat-${escapeHtml(r.category || 'education')}">${escapeHtml(r.category || '')}</span>
+            <span class="badge bg-emerald-50 text-emerald-700">published</span>
+            <span class="text-[11px] text-zinc-400 mono ml-auto">${escapeHtml((r.published_at || '').slice(0,19).replace('T',' '))}</span>
+          </div>
+          <div class="text-sm font-semibold">${escapeHtml(r.title || '(제목 없음)')}</div>
+          ${r.excerpt ? `<p class="text-xs text-zinc-600 mt-1">${escapeHtml(r.excerpt)}</p>` : ''}
+          <div class="mt-2 flex items-center gap-2 text-xs flex-wrap">
+            <a href="${escapeHtml(r.public_url)}" target="_blank" class="underline decoration-zinc-300 hover:decoration-zinc-900 truncate">${escapeHtml(r.public_url)}</a>
+            <button class="ghost text-rose-600 ml-auto" onclick='unpublish(${JSON.stringify(r.publish_id)}, ${JSON.stringify(r.title || "")})'>발행 취소</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function loadPublishes() {
+  try {
+    const rows = await api('/api/publishes?limit=200');
+    $('pub-count').textContent = rows.length;
+    $('pub-total-count').textContent = rows.length;
+    if (!rows.length) {
+      $('pub-rows').innerHTML = '<div class="px-4 py-12 text-center text-sm text-zinc-400">발행 이력 없음. 초안 탭에서 🌐 발행을 눌러 example.com로 보내세요.</div>';
+      $('pub-select-all').checked = false;
+      updateSelCount('pub');
+      return;
+    }
+    $('pub-rows').innerHTML = renderGroupedByCategory(rows, renderPub);
+    $('pub-select-all').checked = false;
+    updateSelCount('pub');
+  } catch (e) {
+    $('pub-rows').innerHTML = `<div class="px-4 py-8 text-center text-sm text-rose-600">로드 실패: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function unpublish(pid, title) {
+  if (!confirm(`발행 취소: ${title}\n\nexample.com 에서 글이 제거됩니다. 계속?`)) return;
+  try {
+    await api(`/api/publishes/${pid}`, { method: 'DELETE' });
+    await loadPublishes();
+    await loadDrafts();
+  } catch (e) { alert(e.message); }
+}
+
+async function deleteDraft(did, title) {
+  if (!confirm(`초안 삭제: ${title}\n정말 삭제합니까?`)) return;
+  try { await api(`/api/drafts/${did}`, { method: 'DELETE' }); await loadDrafts(); await loadDraftCount(); }
+  catch (e) { alert(e.message); }
+}
+
+async function copyHtml(did) {
+  try {
+    const all = await api('/api/drafts?limit=500');
+    const d = all.find(x => x.draft_id === did);
+    if (!d) throw new Error('not found');
+    await navigator.clipboard.writeText(d.content_html || '');
+    alert('HTML 본문을 클립보드에 복사했습니다');
+  } catch (e) { alert('복사 실패: ' + e.message); }
+}
+
+// ----- Agents -----
+let _agents = { curator: [], writer: [] };
+
+async function loadAgents() {
+  try {
+    const list = await api('/api/agents');
+    _agents = { curator: [], writer: [] };
+    for (const a of list) {
+      if (_agents[a.agent_type]) _agents[a.agent_type].push(a);
+    }
+    $('agent-count').textContent = list.length;
+    renderAgentsView();
+    fillAgentSelects();
+  } catch (e) {
+    $('agent-rows').innerHTML = `<div class="px-4 py-8 text-center text-sm text-rose-600">로드 실패: ${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderAgentsView() {
+  const groups = [
+    { type: 'curator', title: '큐레이터 (기사 찾기)', hint: '큐레이션 실행 시 소스별 codex 호출에 주입됩니다.' },
+    { type: 'writer', title: '작가 (글 쓰기)', hint: '초안 생성 시 AI writer system prompt에 주입됩니다.' },
+  ];
+  const out = groups.map(g => {
+    const agents = _agents[g.type] || [];
+    const items = agents.length === 0
+      ? '<div class="text-xs text-zinc-400 px-4 py-6">에이전트 없음</div>'
+      : agents.map(a => `
+        <div class="p-4 border border-zinc-200 rounded-lg bg-white flex items-start gap-3 hover:border-zinc-300 transition cursor-pointer" onclick='openAgentModal(${JSON.stringify(a.agent_id)})'>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-sm font-semibold">${escapeHtml(a.name)}</span>
+              ${a.is_default ? '<span class="badge bg-emerald-50 text-emerald-700">기본</span>' : ''}
+            </div>
+            ${a.description ? `<p class="text-xs text-zinc-600">${escapeHtml(a.description)}</p>` : ''}
+            <div class="mt-2 text-[11px] text-zinc-400 mono">system ${(a.system_prompt||'').length}자 · behavior ${(a.behavior_notes||'').length}자 · example ${(a.example_output||'').length}자</div>
+          </div>
+          <button class="icon-btn" title="편집" onclick='event.stopPropagation(); openAgentModal(${JSON.stringify(a.agent_id)})'>✎</button>
+        </div>
+      `).join('');
+    return `
+      <div>
+        <div class="flex items-center gap-2 mb-2">
+          <h2 class="text-sm font-semibold">${g.title}</h2>
+          <span class="text-[11px] text-zinc-500">${escapeHtml(g.hint)}</span>
+        </div>
+        <div class="space-y-2">${items}</div>
+      </div>
+    `;
+  }).join('');
+  $('agent-rows').innerHTML = out;
+}
+
+function fillAgentSelects() {
+  const curSel = $('curate-agent');
+  if (curSel) {
+    curSel.innerHTML = (_agents.curator || []).map(a =>
+      `<option value="${escapeHtml(a.agent_id)}" ${a.is_default ? 'selected' : ''}>${escapeHtml(a.name)}${a.is_default ? ' (기본)' : ''}</option>`
+    ).join('');
+  }
+}
+
+let _editingAgentId = null;
+let _creatingAgentType = null;
+
+function newAgent(type) {
+  _editingAgentId = null;
+  _creatingAgentType = type;
+  $('agent-modal-type').textContent = type === 'curator' ? '새 큐레이터' : '새 작가';
+  $('agent-modal-title').textContent = '에이전트 새로 만들기';
+  $('agent-name').value = '';
+  $('agent-desc').value = '';
+  $('agent-sys').value = '';
+  $('agent-bn').value = '';
+  $('agent-ex').value = '';
+  $('agent-default').checked = false;
+  $('agent-err').classList.add('hidden');
+  $('agent-delete-btn').classList.add('hidden');
+  $('agent-modal').classList.remove('hidden');
+  $('agent-name').focus();
+}
+
+function openAgentModal(aid) {
+  const all = [..._agents.curator, ..._agents.writer];
+  const a = all.find(x => x.agent_id === aid);
+  if (!a) return;
+  _editingAgentId = aid;
+  _creatingAgentType = a.agent_type;
+  $('agent-modal-type').textContent = a.agent_type === 'curator' ? '큐레이터 편집' : '작가 편집';
+  $('agent-modal-title').textContent = a.name;
+  $('agent-name').value = a.name;
+  $('agent-desc').value = a.description || '';
+  $('agent-sys').value = a.system_prompt || '';
+  $('agent-bn').value = a.behavior_notes || '';
+  $('agent-ex').value = a.example_output || '';
+  $('agent-default').checked = !!a.is_default;
+  $('agent-err').classList.add('hidden');
+  $('agent-delete-btn').classList.remove('hidden');
+  $('agent-modal').classList.remove('hidden');
+}
+
+function closeAgentModal() {
+  $('agent-modal').classList.add('hidden');
+  _editingAgentId = null;
+  _creatingAgentType = null;
+}
+
+async function saveAgent() {
+  const name = $('agent-name').value.trim();
+  const desc = $('agent-desc').value;
+  const sys = $('agent-sys').value;
+  const bn = $('agent-bn').value;
+  const ex = $('agent-ex').value;
+  const isDefault = $('agent-default').checked;
+  const err = $('agent-err');
+  err.classList.add('hidden');
+  if (!name) { err.textContent = '이름 필수'; err.classList.remove('hidden'); return; }
+  if (!sys.trim()) { err.textContent = 'system_prompt 필수'; err.classList.remove('hidden'); return; }
+  try {
+    if (_editingAgentId) {
+      await api(`/api/agents/${_editingAgentId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ name, description: desc, system_prompt: sys, behavior_notes: bn, example_output: ex, is_default: isDefault }),
+      });
+    } else {
+      await api('/api/agents', {
+        method: 'POST',
+        body: JSON.stringify({ agent_type: _creatingAgentType, name, description: desc, system_prompt: sys, behavior_notes: bn, example_output: ex, is_default: isDefault }),
+      });
+    }
+    closeAgentModal();
+    await loadAgents();
+  } catch (e) {
+    err.textContent = e.message; err.classList.remove('hidden');
+  }
+}
+
+async function deleteCurrentAgent() {
+  if (!_editingAgentId) return;
+  if (!confirm('이 에이전트를 삭제합니까? (다른 에이전트로 전환되지 않는 한 복구 불가)')) return;
+  try {
+    await api(`/api/agents/${_editingAgentId}`, { method: 'DELETE' });
+    closeAgentModal();
+    await loadAgents();
+  } catch (e) { alert(e.message); }
+}
+
+// ---- SEO enrichment ----
+let _seoJobPollTimer = null;
+
+async function loadSeoBacklog() {
+  try {
+    const r = await api('/api/enrichment/backlog');
+    $('seo-backlog-total').textContent = r.count;
+    $('seo-backlog-count').textContent = r.count;
+    const items = r.items || [];
+    if (!items.length) {
+      $('seo-backlog-list').innerHTML = '<div class="px-4 py-8 text-center text-sm text-zinc-400">모든 글에 SEO 필드가 있음 ✓</div>';
+      return;
+    }
+    $('seo-backlog-list').innerHTML = items.slice(0, 200).map(it => `
+      <div class="flex items-center gap-3 px-3 py-2 bg-white border border-zinc-200 rounded text-xs">
+        <span class="badge ${it.status === 'published' ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100 text-zinc-600'}">${escapeHtml(it.status || 'draft')}</span>
+        <span class="badge cat-${escapeHtml(it.category || 'education')}">${escapeHtml(it.category || '')}</span>
+        <span class="flex-1 truncate">${escapeHtml((it.title || '').slice(0, 70))}</span>
+        <button class="ghost text-xs" onclick='runSeoEnrichOne(${JSON.stringify(it.draft_id)})'>⚡ 보강</button>
+      </div>
+    `).join('');
+  } catch (e) {
+    $('seo-backlog-list').innerHTML = `<div class="text-xs text-rose-600">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+async function runSeoEnrichOne(draft_id) {
+  try {
+    const r = await api('/api/enrichment/run', { method: 'POST', body: JSON.stringify({ draft_ids: [draft_id] }) });
+    await pollSeoJobs();
+  } catch (e) { alert(e.message); }
+}
+
+async function runSeoEnrichAll() {
+  const { count } = await api('/api/enrichment/backlog');
+  if (!count) { alert('보강 대상 없음'); return; }
+  if (!confirm(`${count}건에 대해 AI로 SEO 필드를 생성하고 발행된 글은 example.com에 재발행합니다.\n\n소요: 건당 20~60초, 동시 3개 병렬.\n계속하시겠습니까?`)) return;
+  try {
+    const r = await api('/api/enrichment/run', { method: 'POST', body: JSON.stringify({ draft_ids: null }) });
+    showRecStatus('info', `SEO 보강 시작: ${r.queued}건 큐잉됨`);
+    startSeoJobPolling();
+  } catch (e) { alert(e.message); }
+}
+
+async function pollSeoJobs() {
+  try {
+    const jobs = await api('/api/enrichment/jobs');
+    const panel = $('seo-jobs');
+    if (!jobs.length) { panel.innerHTML = ''; return; }
+    panel.innerHTML = jobs.slice(0, 5).map(j => {
+      const pct = j.total ? Math.round(((j.done + j.skipped) / j.total) * 100) : 0;
+      return `
+        <div class="p-3 bg-zinc-50 border border-zinc-200 rounded">
+          <div class="flex items-center gap-2 text-xs">
+            <span class="badge ${j.status === 'running' ? 'bg-amber-100 text-amber-800' : (j.status === 'done' ? 'bg-emerald-50 text-emerald-700' : 'bg-zinc-100')}">${j.status}</span>
+            <span>${j.done + j.skipped}/${j.total} (${pct}%)</span>
+            ${j.errors && j.errors.length ? `<span class="text-rose-600">에러 ${j.errors.length}</span>` : ''}
+            <span class="text-zinc-400 mono ml-auto">${escapeHtml((j.started_at || '').slice(11,19))}</span>
+          </div>
+          <div class="mt-1 h-1 bg-zinc-200 rounded overflow-hidden"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join('');
+    const anyRunning = jobs.some(j => j.status === 'running' || j.status === 'queued');
+    if (!anyRunning) {
+      clearInterval(_seoJobPollTimer);
+      _seoJobPollTimer = null;
+      await loadSeoBacklog();
+    }
+  } catch {}
+}
+
+function startSeoJobPolling() {
+  if (_seoJobPollTimer) clearInterval(_seoJobPollTimer);
+  _seoJobPollTimer = setInterval(pollSeoJobs, 6000);
+  pollSeoJobs();
+}
+
+async function loadSeoBacklogCount() {
+  try {
+    const r = await api('/api/enrichment/backlog');
+    $('seo-backlog-count').textContent = r.count || 0;
+  } catch {}
+}
+
+// Override showView
+const _origShowView = showView;
+showView = function(name) {
+  _origShowView(name);
+  if (name === 'drafts') loadDrafts();
+  if (name === 'agents') loadAgents();
+  if (name === 'longblack') loadLongblackBrowser();
+  if (name === 'publishes') loadPublishes();
+  if (name === 'seo') { loadSeoBacklog(); pollSeoJobs(); }
+};
+
+// ---- Background draft jobs ----
+const _seenJobStatus = new Map();  // job_id → last status
+let _jobPollTimer = null;
+
+async function pollJobs() {
+  try {
+    const jobs = await api('/api/draft-jobs');
+    const running = jobs.filter(j => j.status === 'running');
+    const panel = $('jobs-panel');
+    const list = $('jobs-list');
+    const cnt = $('jobs-running-count');
+
+    if (jobs.length === 0) {
+      panel.classList.add('hidden');
+    } else {
+      panel.classList.remove('hidden');
+      cnt.textContent = running.length ? `생성 중 ${running.length}` : `완료 ${jobs.length}`;
+      cnt.className = running.length ? 'badge bg-amber-100 text-amber-800' : 'badge bg-emerald-50 text-emerald-700';
+      list.innerHTML = jobs.slice(0, 6).map(j => {
+        const mark = j.status === 'running' ? '⏳' : (j.status === 'done' ? '✓' : '✗');
+        const color = j.status === 'running' ? 'text-amber-700' : (j.status === 'done' ? 'text-emerald-700' : 'text-rose-700');
+        return `<div class="${color} truncate" title="${escapeHtml((j.rec_title||'') + ' — ' + (j.error || j.status))}">${mark} ${escapeHtml((j.rec_title || '').slice(0, 28))}</div>`;
+      }).join('');
+    }
+
+    // 새로 끝난 것 알림
+    let changed = false;
+    for (const j of jobs) {
+      const prev = _seenJobStatus.get(j.job_id);
+      if (j.status !== 'running' && prev === 'running') {
+        if (j.status === 'done') {
+          showRecStatus('ok', `✓ 초안 완료: "${j.draft_title || j.rec_title || ''}" — '초안' 탭 확인`);
+        } else {
+          showRecStatus('err', `✗ 초안 실패: "${j.rec_title || ''}" — ${j.error || ''}`);
+        }
+        changed = true;
+      }
+      _seenJobStatus.set(j.job_id, j.status);
+    }
+    if (changed) {
+      await loadDraftCount();
+      await loadRecs();
+    }
+  } catch {}
+}
+
+function startJobPolling() {
+  if (_jobPollTimer) clearInterval(_jobPollTimer);
+  _jobPollTimer = setInterval(pollJobs, 8000);
+  pollJobs();
+}
+
+async function clearFinishedJobs() {
+  const jobs = await api('/api/draft-jobs');
+  for (const j of jobs) {
+    if (j.status !== 'running') {
+      try { await api(`/api/draft-jobs/${j.job_id}`, { method: 'DELETE' }); } catch {}
+    }
+  }
+  await pollJobs();
+}
+
+async function loadSystemStatus() {
+  try {
+    const [og, lb] = await Promise.all([
+      api('/api/imagegen/status'),
+      api('/api/longblack/status'),
+    ]);
+    const oEl = $('openai-status');
+    oEl.textContent = og.available ? `on (${og.model})` : 'off';
+    oEl.className = og.available ? 'text-emerald-600' : 'text-zinc-400';
+    window._imageGenAvailable = !!og.available;
+    const lEl = $('longblack-status');
+    lEl.textContent = lb.available ? 'on' : 'off';
+    lEl.className = lb.available ? 'text-emerald-600' : 'text-zinc-400';
+  } catch {}
+}
+
+// ---- LongBlack browser ----
+let _lbCats = [];
+let _lbCurrent = null;
+
+async function loadLongblackBrowser() {
+  if (_lbCats.length === 0) {
+    try { _lbCats = await api('/api/longblack/categories'); } catch (e) {
+      $('lb-cats').innerHTML = `<div class="px-2 py-4 text-xs text-rose-600">로드 실패: ${escapeHtml(e.message)}</div>`;
+      return;
+    }
+  }
+  const grouped = {};
+  _lbCats.forEach(c => {
+    (grouped[c.primary_category] = grouped[c.primary_category] || []).push(c);
+  });
+  const html = Object.keys(grouped).sort().map(p => {
+    const items = grouped[p].map(c => `
+      <div class="lb-cat-item px-2 py-1.5 rounded cursor-pointer hover:bg-zinc-100 text-xs" data-primary="${escapeHtml(p)}" data-secondary="${escapeHtml(c.secondary_category)}" onclick='selectLbCategory(${JSON.stringify(p)}, ${JSON.stringify(c.secondary_category)})'>
+        ${escapeHtml(c.secondary_category)}
+      </div>`).join('');
+    return `<div><div class="px-2 pt-2 pb-1 text-[11px] text-zinc-400 font-semibold">${escapeHtml(p)}</div>${items}</div>`;
+  }).join('');
+  $('lb-cats').innerHTML = html;
+  $('lb-count').textContent = _lbCats.length;
+  // load sentence types for search
+  try {
+    const types = await api('/api/longblack/sentence_types');
+    $('lb-stype').innerHTML = '<option value="">타입 전체</option>' + types.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join('');
+  } catch {}
+  // totals
+  $('lb-totals').textContent = `${_lbCats.length} categories`;
+}
+
+async function selectLbCategory(primary, secondary) {
+  _lbCurrent = { primary, secondary };
+  document.querySelectorAll('.lb-cat-item').forEach(el => {
+    el.classList.toggle('bg-zinc-900', el.dataset.primary === primary && el.dataset.secondary === secondary);
+    el.classList.toggle('text-white', el.dataset.primary === primary && el.dataset.secondary === secondary);
+  });
+  // 모바일에선 카테고리 선택 시 자동으로 상세 탭으로 전환
+  if (window.matchMedia('(max-width: 767px)').matches) setLbTab('center');
+  $('lb-center').innerHTML = '<div class="text-sm text-zinc-400">불러오는 중…</div>';
+  try {
+    const pack = await api(`/api/longblack/pack?primary=${encodeURIComponent(primary)}&secondary=${encodeURIComponent(secondary)}`);
+    renderLbPack(pack);
+    lbSearch();
+  } catch (e) {
+    $('lb-center').innerHTML = `<div class="text-sm text-rose-600">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderLbPack(pack) {
+  const p = pack.persona || {};
+  const structs = pack.structures || [];
+  const sents = pack.sentences || [];
+  let tone = p.tone_rules || '';
+  let banned = p.banned_patterns || '';
+  try { tone = JSON.parse(tone); if (Array.isArray(tone)) tone = tone.join(' · '); } catch {}
+  try { banned = JSON.parse(banned); if (Array.isArray(banned)) banned = banned.join(' · '); } catch {}
+  const html = `
+    <section class="space-y-5">
+      <div class="p-4 bg-white border border-zinc-200 rounded-lg">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wider">페르소나</div>
+        <div class="text-lg font-semibold mt-1">${escapeHtml(p.persona_name || '?')}</div>
+        <div class="text-sm text-zinc-600 mt-1">${escapeHtml(p.role_summary || '')}</div>
+        <div class="mt-3 text-xs grid grid-cols-[100px_1fr] gap-y-1">
+          <div class="text-zinc-500">audience</div><div>${escapeHtml(p.audience || '-')}</div>
+          <div class="text-zinc-500">angle</div><div>${escapeHtml(p.angle || '-')}</div>
+          <div class="text-zinc-500">tone</div><div>${escapeHtml(String(tone) || '-')}</div>
+          <div class="text-zinc-500">banned</div><div class="text-rose-700">${escapeHtml(String(banned) || '-')}</div>
+          <div class="text-zinc-500">note count</div><div>${escapeHtml(p.note_count || '-')}</div>
+        </div>
+        <details class="mt-3">
+          <summary class="text-xs text-zinc-500 cursor-pointer hover:text-zinc-900">system_prompt 전체 보기</summary>
+          <pre class="mt-2 p-3 bg-zinc-50 rounded text-[11px] whitespace-pre-wrap mono">${escapeHtml(p.system_prompt || '')}</pre>
+        </details>
+      </div>
+      <div class="p-4 bg-white border border-zinc-200 rounded-lg">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wider mb-2">구조 후보 (${structs.length})</div>
+        ${structs.map(s => {
+          let seq = []; try { seq = JSON.parse(s.stage_sequence || '[]'); } catch {}
+          return `<div class="py-2 border-t border-zinc-100 first:border-0">
+            <div class="text-sm font-medium">${escapeHtml(s.structure_name || '')}</div>
+            <div class="text-xs text-zinc-500 mt-0.5">${escapeHtml(seq.join(' → '))}</div>
+            <div class="text-[11px] text-zinc-400 mono mt-0.5">notes: ${escapeHtml(s.note_count || '-')}</div>
+          </div>`;
+        }).join('') || '<div class="text-xs text-zinc-400">구조 없음</div>'}
+      </div>
+      <div class="p-4 bg-white border border-zinc-200 rounded-lg">
+        <div class="text-[11px] text-zinc-500 uppercase tracking-wider mb-2">큐레이션 문장 상위 (${sents.length})</div>
+        <div class="space-y-2">
+          ${sents.map(s => `<div class="py-1 border-t border-zinc-100 first:border-0">
+            <div class="text-[11px] text-zinc-400 uppercase tracking-wider">${escapeHtml(s.sentence_type || '')}</div>
+            <div class="text-sm">${escapeHtml(s.sentence_text || '')}</div>
+            ${s.why_it_works ? `<div class="text-[11px] text-zinc-500 mt-0.5">${escapeHtml(s.why_it_works)}</div>` : ''}
+          </div>`).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+  $('lb-center').innerHTML = html;
+}
+
+let _lbSearchTimer = null;
+function lbSearchDebounced() {
+  clearTimeout(_lbSearchTimer);
+  _lbSearchTimer = setTimeout(lbSearch, 300);
+}
+
+async function lbSearch() {
+  const q = $('lb-q').value.trim();
+  const stype = $('lb-stype').value;
+  const params = new URLSearchParams();
+  if (_lbCurrent) {
+    params.set('primary', _lbCurrent.primary);
+    params.set('secondary', _lbCurrent.secondary);
+  }
+  if (stype) params.set('sentence_type', stype);
+  if (q) params.set('q', q);
+  params.set('limit', '40');
+  try {
+    const rows = await api(`/api/longblack/sentences?${params.toString()}`);
+    if (rows.length === 0) {
+      $('lb-search-results').innerHTML = '<div class="text-xs text-zinc-400">결과 없음</div>';
+      return;
+    }
+    $('lb-search-results').innerHTML = rows.map(r => `
+      <div class="p-2 border border-zinc-200 rounded">
+        <div class="text-[11px] text-zinc-400 uppercase mono">${escapeHtml(r.sentence_type || '')} · ${escapeHtml(r.secondary_category || '')}</div>
+        <div>${escapeHtml(r.sentence_text || '')}</div>
+        ${r.why_it_works ? `<div class="text-[11px] text-zinc-500 mt-1">${escapeHtml(r.why_it_works)}</div>` : ''}
+      </div>
+    `).join('');
+  } catch (e) {
+    $('lb-search-results').innerHTML = `<div class="text-xs text-rose-600">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+// Init
+(async () => {
+  try {
+    const r = await fetch('/api/ping').then((r) => r.json());
+    $('api-status').textContent = r.ok ? 'ok' : 'down';
+  } catch { $('api-status').textContent = 'error'; }
+  await loadSystemStatus();
+  await loadSources();
+  try {
+    const all = await api('/api/recommendations?limit=500');
+    $('rec-count').textContent = all.length;
+  } catch {}
+  await loadDraftCount();
+  await openInitialRoute();
+  await loadAgents();
+  await loadSeoBacklogCount();
+  startJobPolling();
+})();
+</script>
+</body>
+</html>
